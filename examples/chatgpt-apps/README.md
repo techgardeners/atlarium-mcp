@@ -85,7 +85,8 @@ review checklist.
 
 ## OpenAI Review Notes
 
-- The app/connector metadata snapshot is captured when the draft MCP endpoint is scanned in the OpenAI Platform Dashboard. After any tool metadata, schema, resource or instruction change, redeploy, rescan the endpoint and respond in the review portal if OpenAI requested the change.
+- The app/connector metadata snapshot is captured when the draft MCP endpoint is scanned in the OpenAI Platform Dashboard. A tool descriptor, schema, annotation, instruction, widget URI, resource metadata or CSP change requires a new-version scan and review. A server-only result fix or backward-compatible widget-content update on the same URI does not; deploy and validate it without resubmitting. See the [official OpenAI maintenance contract](https://developers.openai.com/plugins/deploy/app-review#how-published-mcp-metadata-versions-work).
+- During an active review, cancel and resubmit only when the reviewed metadata snapshot must change or OpenAI requests it. Keep contract-preserving server fixes in the current review.
 - In ChatGPT web Developer Mode, connector metadata can remain cached after a
   widget URI change. Open Settings -> Apps, select the Atlarium draft app and
   click `Actualizar`; confirm the app detail shows the v4 output template before
@@ -225,5 +226,6 @@ with advisory calculator wording.
 5. Confirm the safety statement appears in the app listing/review notes.
 6. Confirm the privacy policy URL is still live before any review response.
 7. Run `pnpm chatgpt:validate-submission` against production.
-8. After any UI-thread change deploys, rescan the endpoint before resubmitting
-   in the OpenAI review portal.
+8. If the UI change alters the reviewed widget URI, linked resource metadata or
+   CSP, rescan the endpoint before resubmitting. A backward-compatible content
+   change served from the same URI needs deployment and validation only.

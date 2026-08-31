@@ -1,6 +1,6 @@
 # Atlarium MCP Submission Cockpit
 
-Last updated: `2026-08-18T19:21:29Z`
+Last updated: `2026-08-31`
 
 Use this cockpit when completing external MCP directory, claim and review flows.
 It is MCP-only: no general Atlarium marketing, creator outreach or non-MCP
@@ -87,6 +87,24 @@ Prompts: 9 public guided prompts.
 Widget: Apps-compatible Habitat Explorer resource at ui://widget/habitat-explorer.v4.html.
 Safety: public read-only tools only; no user, workspace, admin, auth or write APIs.
 ```
+
+## OpenAI maintenance classifier
+
+The metadata captured by an OpenAI dashboard scan is the versioned plugin
+contract. Do not start a new review for every deployment:
+
+| Change | Required OpenAI action |
+| --- | --- |
+| Server-only fix, live result or business-data change, including result `_meta`, with the published contract preserved | Deploy and run the production gates. No scan, new app version or review. |
+| Backward-compatible Habitat Explorer content on the same published resource URI | Deploy only. ChatGPT may cache the content for up to one hour. |
+| Tool list/name/title/description, input or output schema, annotation, security scheme, descriptor `_meta`, MCP instructions, widget URI, resource metadata or CSP | Deploy, create or update a draft version, scan, submit for review and publish after approval. |
+| MCP endpoint path | Normal new-version review flow. |
+| MCP scheme, hostname or port | Create and review a new plugin. |
+| Incompatible removal, rename, schema change or resource replacement | Do not deploy. Preserve the old contract, add the replacement compatibly, then use the new-version flow. |
+
+Do not cancel an active review for a contract-preserving server fix. Cancel,
+rescan and resubmit only when the reviewed snapshot must change or OpenAI asks
+for it. Source: [OpenAI MCP server review requirements](https://developers.openai.com/plugins/deploy/app-review#how-published-mcp-metadata-versions-work).
 
 ## Before Any Badge
 
