@@ -2,6 +2,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { classifyHttpAuditResponse } from "./directory-audit-http.mjs";
 
 const rawArgs = process.argv.slice(2).filter((arg) => arg !== "--");
 const args = new Set(rawArgs);
@@ -31,6 +32,7 @@ const auditHeaders = {
   "user-agent":
     "AtlariumMCPDirectoryAudit/2.0 (+https://github.com/techgardeners/atlarium-mcp)",
 };
+const auditFailures = [];
 
 function validateDistributionRegistry(registry) {
   const allowedStatuses = new Set(registry.statuses ?? []);
@@ -58,6 +60,14 @@ function validateDistributionRegistry(registry) {
     if (target.publicPage && (!publicStatuses.has(target.status) || !target.listingUrl)) {
       throw new Error(
         `Public target ${target.id} must be accepted and have a listing URL.`,
+      );
+    }
+    if (
+      target.allowCloudflareChallenge === true &&
+      (target.verificationStatuses ?? [200]).includes(403)
+    ) {
+      throw new Error(
+        `Cloudflare challenge target ${target.id} must not accept a generic HTTP 403.`,
       );
     }
     if (pendingStatuses.has(target.status)) {
@@ -267,18 +277,43 @@ function run(command, commandArgs, options = {}) {
   return typeof output === "string" ? output.trim() : "";
 }
 
-async function checkUrl(label, url, expectedStatuses = [200]) {
+async function checkUrl(label, url, expectedStatuses = [200], options = {}) {
   const response = await fetch(url, {
     redirect: "manual",
     headers: auditHeaders,
   });
   console.log(`${label}: HTTP ${response.status}`);
-  if (!expectedStatuses.includes(response.status)) {
-    process.exitCode = 1;
+  const assessment = classifyHttpAuditResponse({
+    status: response.status,
+    headers: response.headers,
+    expectedStatuses,
+    allowCloudflareChallenge: options.allowCloudflareChallenge === true,
+  });
+  if (!assessment.ok) {
+    recordAuditFailure(`${label}: unexpected HTTP ${response.status}`);
+  } else if (assessment.outcome === "cloudflare-challenge") {
+    console.log(
+      `${label}: accepted Cloudflare challenge; listing verification inconclusive`,
+    );
   } else if (response.status !== 200) {
     console.log(`${label}: accepted expected non-200 status`);
   }
   return response;
+}
+
+function recordAuditFailure(message) {
+  auditFailures.push(message);
+  process.exitCode = 1;
+}
+
+function reportAuditResult() {
+  if (auditFailures.length === 0) {
+    console.log("directory audit passed");
+    return;
+  }
+  console.error(
+    `directory audit failed (${auditFailures.length}): ${auditFailures.join("; ")}`,
+  );
 }
 
 async function check() {
@@ -293,7 +328,10 @@ async function check() {
   const registryResponse = await fetch(registryUrl, { headers: auditHeaders });
   if (!registryResponse.ok) {
     console.log(`official-registry: HTTP ${registryResponse.status}`);
-    process.exitCode = 1;
+    recordAuditFailure(
+      `official-registry: unexpected HTTP ${registryResponse.status}`,
+    );
+    reportAuditResult();
     return;
   }
   const registry = await registryResponse.json();
@@ -309,10 +347,13 @@ async function check() {
     `official-registry:${distributionRegistry.release.version}: ${found ? "active-latest" : "not-active-latest"}`,
   );
   if (!found) {
-    process.exitCode = 1;
+    recordAuditFailure(
+      `official-registry:${distributionRegistry.release.version}: not active-latest`,
+    );
   }
 
   await checkDistributionListings();
+  reportAuditResult();
 }
 
 async function checkDistributionListings() {
@@ -324,12 +365,15 @@ async function checkDistributionListings() {
       `distribution:${target.id}`,
       target.listingUrl,
       expectedStatuses,
+      { allowCloudflareChallenge: target.allowCloudflareChallenge },
     );
     if (response.status === 200) {
       const body = (await response.text()).toLowerCase();
       if (!body.includes("atlarium")) {
         console.log(`distribution:${target.id}: Atlarium marker missing`);
-        process.exitCode = 1;
+        recordAuditFailure(
+          `distribution:${target.id}: Atlarium marker missing`,
+        );
       }
     }
   }

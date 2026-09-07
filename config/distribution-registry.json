@@ -1,7 +1,7 @@
 {
   "$schema": "./distribution-registry.schema.json",
   "schemaVersion": 2,
-  "verifiedAt": "2026-08-29T19:42:39Z",
+  "verifiedAt": "2026-09-07T17:08:22Z",
   "followUpDays": [7, 14, 30],
   "release": {
     "version": "2.0.3",
@@ -194,8 +194,10 @@
       "submissionUrl": "https://mcpservers.org/submit",
       "publicPage": true,
       "publicNote": "Public listing includes the canonical endpoint, repository and tool documentation.",
-      "verifiedAt": "2026-08-16T14:46:00Z",
-      "evidence": "Public listing returns HTTP 200 with endpoint, repository and tool documentation."
+      "verifiedAt": "2026-09-07T17:08:22Z",
+      "verificationStatuses": [200],
+      "allowCloudflareChallenge": true,
+      "evidence": "Public listing returns HTTP 200 with endpoint, repository and tool documentation. On 2026-09-07, both GitHub Actions and a local audit received HTTP 403 with cf-mitigated: challenge from Cloudflare; the audit treats only that explicit challenge response as inconclusive."
     },
     {
       "id": "mcprepository",

@@ -11,6 +11,7 @@ type DistributionTarget = {
   publicPage?: boolean;
   publicNote?: string;
   verificationStatuses?: number[];
+  allowCloudflareChallenge?: boolean;
   submission?: {
     submittedAt: string;
     attempt: number;
@@ -127,12 +128,27 @@ describe("distribution registry", () => {
 
   it("documents every non-200 directory audit exception", () => {
     for (const target of registry.targets.filter((candidate) =>
-      candidate.verificationStatuses?.some((status) => status !== 200),
+      candidate.verificationStatuses?.some((status) => status !== 200) ||
+      candidate.allowCloudflareChallenge,
     )) {
-      expect(target.verificationStatuses, target.id).toContain(200);
+      expect(target.verificationStatuses ?? [200], target.id).toContain(200);
       expect(target.evidence, target.id).toMatch(
         /automated|github actions|cloudflare|anti-bot|rate-limit/i,
       );
+    }
+  });
+
+  it("requires explicit Cloudflare challenge detection instead of accepting generic 403s", () => {
+    const challengeTargets = registry.targets.filter(
+      (target) => target.allowCloudflareChallenge,
+    );
+
+    expect(challengeTargets.map((target) => target.id)).toContain(
+      "mcpservers_org",
+    );
+    for (const target of challengeTargets) {
+      expect(target.verificationStatuses ?? [200], target.id).not.toContain(403);
+      expect(target.evidence, target.id).toMatch(/cloudflare|anti-bot/i);
     }
   });
 

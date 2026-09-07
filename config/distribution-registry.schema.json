@@ -47,6 +47,7 @@
             "type": "array",
             "items": { "type": "integer", "minimum": 100, "maximum": 599 }
           },
+          "allowCloudflareChallenge": { "type": "boolean" },
           "submission": {
             "type": "object",
             "required": ["submittedAt", "attempt", "evidenceUrl", "payload", "followUpAt"],
