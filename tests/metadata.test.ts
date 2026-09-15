@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   mcpDisplayName,
+  mcpIcons,
   mcpRegistryName,
   mcpRegistrySchema,
   mcpRepositoryUrl,
@@ -27,6 +28,7 @@ describe("publication metadata", () => {
       $schema: mcpRegistrySchema,
       description: mcpShortDescription,
       name: mcpRegistryName,
+      icons: mcpIcons,
       repository: {
         source: "github",
         url: mcpRepositoryUrl,
@@ -51,6 +53,8 @@ describe("publication metadata", () => {
         type: "none",
       },
       endpoint: "https://mcp.atlarium.bio/mcp",
+      homepage: "https://atlarium.bio/mcp",
+      icons: mcpIcons,
       name: mcpDisplayName,
       readOnly: true,
       capabilities: {

@@ -8,7 +8,11 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import type { RuntimeConfig } from "./config.js";
 import { operationalErrorCode, type OperationalErrorCode } from "./errors.js";
 import { log } from "./logger.js";
-import { createGlamaConnectorClaim, createServerCard } from "./metadata.js";
+import {
+  createGlamaConnectorClaim,
+  createServerCard,
+  mcpDocumentationUrl,
+} from "./metadata.js";
 import {
   createMcpRequestContext,
   runWithMcpRequestContext,
@@ -72,6 +76,10 @@ export function createHttpApp(
       }),
     );
   }
+
+  app.get("/", (_req, res) => {
+    res.redirect(302, mcpDocumentationUrl);
+  });
 
   app.get(["/health", "/healthz"], (_req, res) => {
     res.json({

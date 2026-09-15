@@ -19,10 +19,17 @@ export const mcpShortDescription =
   "Structured habitat data and advisory tools for aquariums, marine tanks, terrariums and paludariums.";
 export const mcpLongDescription =
   "Atlarium MCP is a public read-only MCP server that gives AI agents structured access to data and advisory functions for aquariums, marine tanks, coldwater systems, terrariums, paludariums and vivariums. It includes animals, plants, products, guides, algae, diseases, plant problems, medicines, compatibility, fertilization, habitat planning and public aquarium calculators.";
-export const mcpHomepageUrl = "https://atlarium.bio";
+export const mcpHomepageUrl = "https://atlarium.bio/mcp";
 export const mcpDocumentationUrl = "https://atlarium.bio/mcp";
 export const mcpRepositoryUrl = "https://github.com/techgardeners/atlarium-mcp";
 export const mcpMaintainerEmail = "info@techgardeners.com";
+export const mcpIcons = [
+  {
+    src: "https://atlarium.bio/apple-icon.png",
+    mimeType: "image/png",
+    sizes: ["180x180"],
+  },
+] as const;
 
 export function createGlamaConnectorClaim() {
   return {
@@ -46,6 +53,7 @@ export function createServerCard(config: RuntimeConfig) {
     shortDescription: mcpShortDescription,
     version: config.MCP_VERSION,
     homepage: mcpHomepageUrl,
+    icons: mcpIcons,
     documentationUrl: mcpDocumentationUrl,
     repository: {
       source: "github",

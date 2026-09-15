@@ -3,6 +3,13 @@
   "name": "bio.atlarium/habitat-database",
   "title": "Atlarium Habitat Database MCP",
   "description": "Structured habitat data and advisory tools for aquariums, marine tanks, terrariums and paludariums.",
+  "icons": [
+    {
+      "src": "https://atlarium.bio/apple-icon.png",
+      "mimeType": "image/png",
+      "sizes": ["180x180"]
+    }
+  ],
   "repository": {
     "source": "github",
     "url": "https://github.com/techgardeners/atlarium-mcp"

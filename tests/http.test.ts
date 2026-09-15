@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { getRuntimeConfig } from "../src/config.js";
 import { createHttpApp, createHttpServer } from "../src/http.js";
-import { mcpDisplayName } from "../src/metadata.js";
+import { mcpDisplayName, mcpDocumentationUrl, mcpIcons } from "../src/metadata.js";
 import { toolDefinitions } from "../src/tools.js";
 
 function testConfig(env: NodeJS.ProcessEnv = {}) {
@@ -113,6 +113,17 @@ describe("HTTP app", () => {
     });
   });
 
+  it("redirects the server root to the public MCP documentation", async () => {
+    const app = createHttpApp(testConfig());
+
+    await withServer(app, async (baseUrl) => {
+      const response = await fetch(baseUrl, { redirect: "manual" });
+
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe(mcpDocumentationUrl);
+    });
+  });
+
   it("serves a public MCP server card", async () => {
     const app = createHttpApp(testConfig());
 
@@ -132,6 +143,8 @@ describe("HTTP app", () => {
           tools: true,
         },
         endpoint: "https://mcp.atlarium.bio/mcp",
+        homepage: mcpDocumentationUrl,
+        icons: mcpIcons,
         name: mcpDisplayName,
         readOnly: true,
         transport: {
