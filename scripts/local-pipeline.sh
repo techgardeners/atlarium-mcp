@@ -3,7 +3,16 @@ set -eu
 
 IMAGE="${IMAGE:-ghcr.io/techgardeners/atlarium-mcp}"
 PACKAGE_VERSION="$(node -p "require('./package.json').version")"
-TAG="${TAG:-$PACKAGE_VERSION}"
+if [ -z "${TAG:-}" ]; then
+  SOURCE_REVISION="$(git rev-parse --verify --short=12 HEAD 2>/dev/null || true)"
+  if [ -z "$SOURCE_REVISION" ]; then
+    printf "Unable to derive an immutable image tag from Git; set TAG explicitly.\n" >&2
+    exit 1
+  fi
+  TAG="${PACKAGE_VERSION}-${SOURCE_REVISION}"
+else
+  TAG="$TAG"
+fi
 PLATFORM="${PLATFORM:-linux/amd64}"
 NAMESPACE="${NAMESPACE:-atlarium-mcp}"
 KUSTOMIZE_DIR="${KUSTOMIZE_DIR:-deploy/kubernetes}"
@@ -22,6 +31,8 @@ if ! "$DOCKER_BIN" info >/dev/null 2>&1; then
   printf "Docker is unavailable. Start Docker Desktop (or set DOCKER_BIN to a compatible running client) and rerun the pipeline.\n" >&2
   exit 1
 fi
+
+printf "==> immutable image tag %s\n" "$TAG"
 
 run pnpm lint
 run pnpm test

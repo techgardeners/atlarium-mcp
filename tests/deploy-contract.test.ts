@@ -7,6 +7,11 @@ const deployScript = readFileSync(
   "utf8",
 );
 
+const localPipeline = readFileSync(
+  resolve(import.meta.dirname, "../scripts/local-pipeline.sh"),
+  "utf8",
+);
+
 describe("Spartaco deploy contract", () => {
   it("captures and restores the previous release when a public gate fails", () => {
     expect(deployScript).toContain("PREVIOUS_IMAGE=");
@@ -32,5 +37,12 @@ describe("Spartaco deploy contract", () => {
     );
     expect(deployScript).not.toMatch(/kubectl kustomize[^\n]*\|/);
     expect(deployScript).not.toMatch(/get secret[^\n]*\|/);
+  });
+
+  it("uses the same commit-derived immutable image tag as the build pipeline", () => {
+    const tagAssignment = 'TAG="${PACKAGE_VERSION}-${SOURCE_REVISION}"';
+
+    expect(deployScript).toContain(tagAssignment);
+    expect(localPipeline).toContain(tagAssignment);
   });
 });

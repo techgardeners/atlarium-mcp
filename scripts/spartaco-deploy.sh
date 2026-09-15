@@ -4,7 +4,16 @@ set -eu
 SSH_HOST="${SSH_HOST:-spartaco}"
 IMAGE="${IMAGE:-ghcr.io/techgardeners/atlarium-mcp}"
 PACKAGE_VERSION="$(node -p "require('./package.json').version")"
-TAG="${TAG:-$PACKAGE_VERSION}"
+if [ -z "${TAG:-}" ]; then
+  SOURCE_REVISION="$(git rev-parse --verify --short=12 HEAD 2>/dev/null || true)"
+  if [ -z "$SOURCE_REVISION" ]; then
+    printf "Unable to derive an immutable image tag from Git; set TAG explicitly.\n" >&2
+    exit 1
+  fi
+  TAG="${PACKAGE_VERSION}-${SOURCE_REVISION}"
+else
+  TAG="$TAG"
+fi
 NAMESPACE="${NAMESPACE:-atlarium-mcp}"
 KUSTOMIZE_DIR="${KUSTOMIZE_DIR:-deploy/kubernetes}"
 TLS_SOURCE_NAMESPACE="${TLS_SOURCE_NAMESPACE:-aquarium}"
