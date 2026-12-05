@@ -1,5 +1,7 @@
 # Atlarium MCP Technical Launch Kit
 
+> Historical release record. For the current name, tool inventory and ChatGPT release, see [Atlarium Habitat Database](mcp.md).
+
 Last updated: 2026-06-20
 
 ## Technical Article

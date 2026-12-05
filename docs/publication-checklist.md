@@ -1,5 +1,7 @@
 # Atlarium MCP Publication Checklist
 
+> Historical release record. For the current name, tool inventory and ChatGPT release, see [Atlarium Habitat Database](mcp.md).
+
 Date prepared: 2026-06-16
 Last updated: 2026-08-18
 
@@ -15,7 +17,7 @@ Last updated: 2026-08-18
 - Repository: `https://github.com/techgardeners/atlarium-mcp`
 - Container fallback registry: `ghcr.io/techgardeners/atlarium-mcp`
 
-## Current Status
+## Status at the time of submission
 
 - `mcp.atlarium.bio` resolves through Cloudflare to the Atlarium Ingress.
 - `https://mcp.atlarium.bio/health` returns public JSON.

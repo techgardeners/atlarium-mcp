@@ -22,7 +22,7 @@ Please include:
 
 ## Security Boundary
 
-Atlarium Habitat Database MCP is public and read-only. It must not expose:
+Atlarium Habitat Database is public and read-only. It must not expose:
 
 - user accounts
 - private workspaces

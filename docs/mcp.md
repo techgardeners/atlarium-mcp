@@ -1,8 +1,8 @@
-# Atlarium Habitat Database MCP
+# Atlarium Habitat Database
 
 ## Overview
 
-Atlarium Habitat Database MCP is a public, read-only MCP server for structured
+Atlarium Habitat Database is a public, read-only MCP server for structured
 habitat data from Atlarium.bio. It is designed for AI agents that need
 aquarium, marine, coldwater, terrarium, paludarium and vivarium reference data
 without access to private workspace or user data.
@@ -83,34 +83,20 @@ media remains empty and never falls back to a mascot. The widget CSP keeps
 The resource metadata also declares `_meta.ui.domain` and the ChatGPT
 compatibility alias `_meta["openai/widgetDomain"]` for app submission.
 
-ChatGPT App status: the existing `1.0.0` app is approved in the OpenAI App
-dashboard. Version `2.0.3` points to the deployed Habitat Explorer v4 endpoint;
-domain verification and the 39-tool rescan pass. A taxonomy-stable corrected
-package passed production validation, was resubmitted on 2026-08-29 and is
-shown as `Review`. Do not claim that candidate as an approved ChatGPT App version
-until OpenAI accepts it.
+[Atlarium Habitat Database](https://chatgpt.com/plugins/plugin_asdk_app_6a35eab587e48191a040c53abb2cd287)
+2.1.0 was published in ChatGPT on 2026-12-05. The public listing and the
+[server card](https://mcp.atlarium.bio/.well-known/mcp/server-card.json) share
+the same title. The associated connection may retain its older name.
+
+Equipment and fertilizer profiles can open the official Atlarium product page.
+The [widget documentation](../README.md#chatgpt-app-and-widget) describes the
+fixed campaign parameters and how the destination is validated.
 
 ## Tools
 
-Current V2 public tool groups:
-
-- Species and plants: `search_fish`, `get_fish_profile`, `search_plants`,
-  `get_plant_profile`, `get_water_parameters`, `suggest_species_for_tank`,
-  `check_species_compatibility`, `suggest_habitat_for_tank`.
-- Products and equipment: `search_products`, `get_product_profile`,
-  `list_product_categories`, `list_product_brands`, `search_equipment`,
-  `get_equipment_profile`.
-- Diagnostics and treatment references: `search_algae`, `get_algae_profile`,
-  `search_diseases`, `get_disease_profile`, `search_plant_problems`,
-  `get_plant_problem_profile`, `search_medicines`, `get_medicine_profile`,
-  `match_diagnostic_profiles`.
-- Fertilization: `search_fertilizers`, `get_fertilizer_profile`,
-  `search_fertilization_regimes`, `get_fertilization_regime`,
-  `calculate_fertilizer_dose`, `calculate_nutrient_gaps`,
-  `calculate_weekly_dose_totals`, `generate_fertilization_plan`.
-- Calculators and guides: `calculate_tank_volume`, `calculate_tank_weight`,
-  `calculate_water_change`, `calculate_water_chemistry`, `convert_units`,
-  `calculate_equipment_requirements`, `search_guides`, `get_guide`.
+See the [47-tool inventory](../README.md#tool-surface) and
+[examples](../README.md#tool-call-examples) for supported inputs, including
+glass design and the limits of heater sizing.
 
 All tools are read-only and have `readOnlyHint: true`, `openWorldHint: false`,
 `destructiveHint: false` and `idempotentHint: true`. No write, auth, user,
