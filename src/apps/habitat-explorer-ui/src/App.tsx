@@ -987,7 +987,9 @@ function CalculationView({ payload, language, fertilization = false }: ViewProps
             ) : null}
           </section>
         ))}
-        <p className="advisory">{copy.calculationAdvisory}</p>
+        <p className="advisory">
+          {presentation.disclaimerKind === "tank-weight" ? copy.weightAdvisory : copy.calculationAdvisory}
+        </p>
       </article>
     );
   }

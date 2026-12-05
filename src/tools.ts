@@ -310,8 +310,8 @@ export const toolDefinitions = [
   ),
   publicTool(
     "calculate_tank_weight",
-    "Calculate tank weight",
-    "Calculate advisory aquarium weight estimates from dimensions and material inputs.",
+    "Calculate tank weight and glass panels",
+    "Estimate aquarium weight and rectangular tank glass thickness, panel deflection and bracing. Weight uses supplied materials. Glass design is advisory.",
     tankWeightSchema,
     (api, input) => api.calculateTankWeight(tankWeightSchema.parse(input)),
   ),

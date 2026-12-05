@@ -37,6 +37,7 @@ describe("Habitat Explorer calculation presentation", () => {
 
   it("normalizes the complete tank weight breakdown", () => {
     const presentation = normalizeCalculationPresentation("calculate_tank_weight", {
+      glass_design: { isValid: true, safetyFactor: 3.8, recommendedSideThicknessMm: 8 },
       result: {
         footprintM2: 0.18,
         hasRequiredDimensions: true,
@@ -56,6 +57,8 @@ describe("Habitat Explorer calculation presentation", () => {
       hero: { label: "Total weight", value: 83, unit: "kg" },
       disclaimerKind: "tank-weight",
     });
+    expect(presentation?.sections.find((section) => section.id === "glass-design")?.metrics)
+      .toContainEqual({ label: "Suggested side thickness", value: 8, unit: "mm" });
     expect(presentation?.sections[0]?.metrics).toContainEqual({
       label: "Glass",
       value: 12.4,

@@ -53,6 +53,27 @@ const toolCalls = [
   ["search_equipment", { query: "filter", language: "en", limit: 1 }],
   ["search_fertilization_regimes", { language: "en", limit: 1 }],
   ["calculate_tank_volume", { shape: "rect", length_cm: 60, width_cm: 30, height_cm: 36 }],
+  ["calculate_tank_weight", {
+    shape: "rect", length_cm: 120, width_cm: 45, height_cm: 50, glass_thickness_mm: 8,
+    glass_design: { safety_factor: 4, bracing: "centerBrace" },
+  }],
+  ["calculate_water_chemistry", {
+    co2: { ph: 7, kh_dkh: 4 },
+    general_hardness: { unit: "dgh", value: 8 },
+    carbonate_hardness: { unit: "dkh", value: 4 },
+    water_mix: { source1_gh: 12, source2_gh: 0, target_gh: 6, total_liters: 40 },
+    salinity: { salinity_ppt: 35, temperature_c: 25, current_ppt: 34, target_ppt: 35, volume_liters: 50 },
+  }],
+  ["convert_units", {
+    length: { unit: "cm", value: 10 }, weight: { unit: "kg", value: 1 },
+    volume: { unit: "l", value: 1 }, temperature: { unit: "c", value: 20 },
+    temperature_delta: { from_c: 18, to_c: 24 },
+  }],
+  ["calculate_equipment_requirements", {
+    heater: { ambient_c: 18, target_c: 24, volume_liters: 100, insulation: "normal" },
+    lighting: { volume_liters: 100, watts: 35, lumens: 3000 },
+    electricity: { wattage: 100, hours_per_day: 10, duty_cycle_percent: 50, cost_per_kwh: 0.2 },
+  }],
   ["calculate_water_change", { volume_liters: 120, change_percent: 30, changes_per_week: 1 }],
   ["generate_fertilization_plan", { language: "en", volume_liters: 90, regime: "SEACHEM" }],
   ["suggest_habitat_for_tank", { language: "en", tank_liters: 120, planted_tank: true, limit: 3 }],
@@ -120,6 +141,16 @@ try {
     );
     if (result.isError) {
       throw new Error(`${name} returned isError: ${previewToolText(result)}`);
+    }
+    const data = result.structuredContent?.data;
+    if (name === "calculate_tank_weight" &&
+      (!data?.glass_design?.isValid || data.glass_design.panels?.front?.effectiveSpanMm !== 600)) {
+      throw new Error("Missing or incorrect center-braced glass panel estimate");
+    }
+    if (["calculate_water_chemistry", "convert_units", "calculate_equipment_requirements"].includes(name)) {
+      for (const group of Object.keys(args)) {
+        if (data?.[group] == null) throw new Error(`${name} is missing ${group}`);
+      }
     }
     console.log(`${name} ok: ${previewToolText(result)}`);
   }

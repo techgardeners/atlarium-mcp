@@ -225,6 +225,8 @@ export const promptDefinitions: PromptDefinition[] = [
           languageLine(args),
           `Calculation task: ${value(args, "task") ?? "the user's tank calculation request"}.`,
           "Use calculate_tank_volume, calculate_tank_weight, calculate_water_change, calculate_water_chemistry, convert_units or calculate_equipment_requirements.",
+          "For rectangular glass panels use calculate_tank_weight with glass_design for bracing and safety factor. Check isValid, errors and missing thickness estimates. Weight uses supplied material inputs.",
+          "Equipment accepts heater, lighting and electricity groups. Include insulation inside heater. Chemistry accepts co2, general_hardness, carbonate_hardness, water_mix and salinity. Unit conversions accept length, weight, volume, temperature and temperature_delta.",
           "Report assumptions and advisory disclaimers for weight, equipment and chemistry outputs.",
         ].join("\n"),
       ),

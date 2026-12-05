@@ -12,6 +12,7 @@ import {
   searchFishSchema,
   suggestionsSchema,
   tankVolumeSchema,
+  tankWeightSchema,
   waterParametersSchema,
 } from "../src/schemas.js";
 
@@ -23,6 +24,17 @@ describe("tool input schemas", () => {
         query: "neon",
       }).success,
     ).toBe(false);
+  });
+
+  it("accepts bounded rectangular glass designs alongside legacy weight inputs", () => {
+    const brace = { kind: "transverse", position_percent: 50, thickness_mm: 6, width_cm: 5 };
+    const glass_design = { bracing: [brace], safety_factor: 4 };
+    expect(tankWeightSchema.parse({ shape: "rect", glass_design }).glass_design).toEqual(glass_design);
+    expect(tankWeightSchema.safeParse({ shape: "cyl" }).success).toBe(true);
+    expect(tankWeightSchema.safeParse({ shape: "bow", glass_design }).success).toBe(false);
+    expect(tankWeightSchema.safeParse({
+      shape: "rect", glass_design: { bracing: [{ ...brace, width_cm: 0 }] },
+    }).success).toBe(false);
   });
 
   it("enforces bounded search and range inputs", () => {

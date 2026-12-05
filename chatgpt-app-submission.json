@@ -4,7 +4,7 @@
   "app_info": {
     "display_name": "Atlarium Habitat Database MCP",
     "subtitle": "Plan habitat care",
-    "description": "Atlarium helps users explore public habitat data for aquariums and related habitat systems in ChatGPT. It can search species, plants, products, guides, diagnostics, medicines and fertilization references; check compatibility; calculate tank, water chemistry, dosing and equipment estimates; and generate advisory tank and fertilization plans. The app is read-only and does not expose Atlarium accounts, private workspaces, admin APIs or write operations.",
+    "description": "Atlarium helps users explore public habitat data for aquariums and related habitat systems in ChatGPT. It can search species, plants, products, guides, diagnostics, medicines and fertilization references, check compatibility and generate advisory tank and fertilization plans. It also estimates tank volume, weight, glass panel thickness and deflection, water chemistry, dosing and equipment needs. The app is read-only and does not expose Atlarium accounts, private workspaces, admin APIs or write operations.",
     "category": "EDUCATION"
   },
   "tools": {
@@ -411,7 +411,7 @@
         "destructiveHint": false
       },
       "justifications": {
-        "read_only_justification": "Only calculates advisory tank weight estimates from supplied dimensions and materials without saving a tank record.",
+        "read_only_justification": "Calculates advisory tank weight and glass panel estimates from supplied dimensions, materials and bracing without saving a tank record.",
         "open_world_justification": "Does not publish content, send messages, submit external forms, or modify public internet state or third-party systems.",
         "destructive_justification": "Does not delete, overwrite, revoke access, charge money, or perform irreversible actions."
       }

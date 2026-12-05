@@ -814,7 +814,7 @@ Output: gross and net volume estimates.
 
 ### `calculate_tank_weight`
 
-Purpose: estimate aquarium weight from dimensions and material inputs.
+Estimate aquarium weight from supplied materials. Rectangular tanks also return the glass configurator results for the supplied water height, safety factor and bracing.
 
 Prompt: "Estimate the filled weight of a 120 L aquarium."
 
@@ -826,12 +826,13 @@ Prompt: "Estimate the filled weight of a 120 L aquarium."
   "height_cm": 45,
   "glass_thickness_mm": 8,
   "substrate_depth_cm": 6,
+  "glass_design": { "safety_factor": 3.8, "bracing": "centerBrace" },
   "hardscape_weight_kg": 12,
   "equipment_weight_kg": 5
 }
 ```
 
-Output: advisory total weight estimate and component breakdown.
+The result includes a weight breakdown. For rectangular tanks, check `glass_design.isValid` and `errors` before using the side and bottom thickness estimates, effective spans, deflection and panel coefficients. The defaults are rimless construction, full water height and a safety factor of 3.8. Bracing accepts `rimless`, `centerBrace`, `eurobrace` or an array of custom braces. Weight uses the supplied glass thickness or weight override. Include brace mass in the override. Have a qualified professional verify the design.
 
 ### `calculate_water_change`
 

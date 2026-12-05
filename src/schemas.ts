@@ -452,6 +452,20 @@ export const tankVolumeSchema = z
   .strict();
 
 export const tankWeightSchema = tankVolumeSchema.extend({
+  glass_design: z.object({
+    safety_factor: z.number().min(1).max(100).optional().describe("Glass safety factor, default 3.8."),
+    bracing: z.union([
+      z.enum(["rimless", "eurobrace", "centerBrace"]),
+      z.array(z.object({
+        kind: z.enum(["transverse", "longitudinal", "perimeterFront", "perimeterBack", "perimeterLeft", "perimeterRight"]),
+        position_percent: z.number().min(0).max(100).describe("Position along the tank span, in percent."),
+        start_percent: z.number().min(0).max(100).optional().describe("Start of a perimeter brace."),
+        end_percent: z.number().min(0).max(100).optional().describe("End of a perimeter brace."),
+        width_cm: z.number().positive().max(5000).describe("Brace width in centimeters."),
+        thickness_mm: z.number().positive().max(100).describe("Brace thickness in millimeters."),
+      }).strict()).max(64),
+    ]).optional().describe("Rimless by default. Choose a preset or supply custom braces."),
+  }).strict().optional().describe("Rectangular tank glass panel and deflection estimates. Weight uses the supplied thickness or glass weight."),
   equipment_weight_kg: boundedCalculatorNumber(0, 1_000_000)
     .optional()
     .describe("Additional equipment weight in kilograms."),
@@ -467,6 +481,9 @@ export const tankWeightSchema = tankVolumeSchema.extend({
   substrate_weight_override_kg: boundedCalculatorNumber(0, 1_000_000)
     .optional()
     .describe("Known substrate weight override in kilograms."),
+}).refine((input) => !input.glass_design || input.shape === "rect", {
+  path: ["glass_design"],
+  message: "Glass design requires a rectangular tank.",
 });
 
 export const waterChangeSchema = z

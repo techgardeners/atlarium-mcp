@@ -143,6 +143,25 @@ function normalizeTankVolume(data: DataRecord): CalculationPresentation {
   };
 }
 
+function glassDesignSection(value: unknown): CalculationSection | undefined {
+  const design = asRecord(value);
+  if (design.isValid === false) {
+    return { id: "glass-design", title: "Check tank dimensions and water height" };
+  }
+  if (design.isValid !== true) return undefined;
+  const front = asRecord(asRecord(design.panels).front);
+  return metricSection("glass-design", "Glass panel estimates", [
+    metric("Minimum side thickness", design.minimumSideThicknessMm, "mm"),
+    metric("Suggested side thickness", design.recommendedSideThicknessMm, "mm"),
+    metric("Minimum bottom thickness", design.minimumBottomThicknessMm, "mm"),
+    metric("Suggested bottom thickness", design.recommendedBottomThicknessMm, "mm"),
+    metric("Maximum deflection", design.maxDeflectionMm, "mm"),
+    metric("Front span", front.effectiveSpanMm, "mm"),
+    metric("Glass area", design.glassAreaSquareMeters, "m²"),
+    metric("Safety factor", design.safetyFactor),
+  ]);
+}
+
 function normalizeTankWeight(data: DataRecord): CalculationPresentation {
   const result = asRecord(data.result);
   if (result.hasRequiredDimensions !== true) {
@@ -168,6 +187,7 @@ function normalizeTankWeight(data: DataRecord): CalculationPresentation {
         metric("Hardscape", result.hardscapeWeightKg, "kg"),
         metric("Equipment", result.equipmentWeightKg, "kg"),
       ]),
+      glassDesignSection(data.glass_design),
       metricSection("substrate", "Substrate", [
         metric("Substrate volume", result.substrateVolumeLiters, "L"),
       ]),
