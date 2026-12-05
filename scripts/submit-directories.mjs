@@ -14,11 +14,11 @@ const distributionRegistry = JSON.parse(
   readFileSync("config/distribution-registry.json", "utf8"),
 );
 validateDistributionRegistry(distributionRegistry);
-const name = "Atlarium Habitat Database MCP";
+const name = serverJson.title;
 const shortDescription =
   "Structured habitat data and advisory tools for aquariums, marine tanks, terrariums and paludariums.";
 const longDescription =
-  "Atlarium MCP is a public read-only MCP server that gives AI agents structured access to data and advisory functions for aquariums, marine tanks, coldwater systems, terrariums, paludariums and vivariums. It includes animals, plants, products, guides, algae, diseases, plant problems, medicines, compatibility, fertilization, habitat planning and public aquarium calculators.";
+  "Atlarium Habitat Database is a public read-only MCP server that gives AI agents structured access to data and advisory functions for aquariums, marine tanks, coldwater systems, terrariums, paludariums and vivariums. It includes animals, plants, products, guides, algae, diseases, plant problems, medicines, compatibility, fertilization, habitat planning and public aquarium calculators.";
 const endpoint = serverJson.remotes?.[0]?.url ?? "https://mcp.atlarium.bio/mcp";
 const repository = serverJson.repository?.url ?? "https://github.com/techgardeners/atlarium-mcp";
 const docs = "https://atlarium.bio/mcp";
@@ -106,7 +106,7 @@ const connectionBlock = [
 ].join("\n");
 
 const safetyStatement =
-  "Atlarium Habitat Database MCP is read-only. It does not expose user accounts, workspaces, admin APIs, private data or write operations.";
+  "Atlarium Habitat Database is read-only. It does not expose user accounts, workspaces, admin APIs, private data or write operations.";
 const surfaceStatement =
   `Surface: ${distributionRegistry.release.tools} public read-only tools for habitat data, diagnostics, calculators, recommendations and species practice.`;
 
@@ -152,7 +152,7 @@ This is a public remote MCP server. It is already published in the Official MCP 
 `;
 
 const pulseEmail = `To: hello@pulsemcp.com
-Subject: Atlarium Habitat Database MCP listing / registry sync
+Subject: Atlarium Habitat Database listing / registry sync
 
 Hello PulseMCP team,
 
@@ -444,6 +444,7 @@ function syncPage(targetRoot) {
 export const mcpDistributionRelease = ${JSON.stringify(
     {
       ...distributionRegistry.release,
+      displayName: name,
       verifiedAt: distributionRegistry.verifiedAt,
     },
     null,

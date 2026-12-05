@@ -1,4 +1,4 @@
-# Install Atlarium Habitat Database MCP
+# Install Atlarium Habitat Database
 
 Atlarium is a hosted, public, read-only MCP server. Do not clone, build or run a
 local process for client installation. It requires no API key and no Atlarium

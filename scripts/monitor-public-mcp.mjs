@@ -155,7 +155,7 @@ async function checkHealth() {
   const health = await readJson("health", healthUrl);
   assert(health.status === "ok", `health.status is ${JSON.stringify(health.status)}`);
   assert(
-    health.service === "Atlarium Habitat Database MCP",
+    health.service === "Atlarium Habitat Database",
     `health.service is ${JSON.stringify(health.service)}`,
   );
   return `${health.service} ${health.version ?? "unknown-version"}`;

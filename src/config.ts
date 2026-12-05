@@ -47,7 +47,7 @@ const envSchema = z
       .trim()
       .min(1)
       .max(80)
-      .default("Atlarium Habitat Database MCP"),
+      .default("Atlarium Habitat Database"),
     MCP_VERSION: z.string().trim().min(1).max(40).default("2.1.0"),
     MCP_PORT: z.coerce.number().int().min(1).max(65_535).default(43118),
     MCP_PUBLIC_BASE_URL: z.url().default("https://mcp.atlarium.bio"),

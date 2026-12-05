@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/github-social-preview.png" alt="Atlarium Habitat Database MCP social preview" width="840">
+  <img src="docs/assets/github-social-preview.png" alt="Atlarium Habitat Database social preview" width="840">
 </p>
 
-<h1 align="center">Atlarium Habitat Database MCP</h1>
+<h1 align="center">Atlarium Habitat Database</h1>
 
 <p align="center">
   Public read-only MCP server for Atlarium habitat data, diagnostics, products, calculators and advisory planning.
@@ -32,7 +32,7 @@
   <a href="examples">Client examples</a>
 </p>
 
-Atlarium Habitat Database MCP gives AI agents structured access to public
+Atlarium Habitat Database gives AI agents structured access to public
 Atlarium data and advisory functions for aquariums, marine tanks, coldwater
 systems, terrariums, paludariums and vivariums. It exposes 47 public read-only
 tools for species, plants, products, guides, algae, diseases, plant problems,

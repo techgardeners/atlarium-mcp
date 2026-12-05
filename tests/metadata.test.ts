@@ -23,6 +23,10 @@ describe("publication metadata", () => {
   it("keeps the root registry server.json aligned with the public MCP endpoint", () => {
     const serverJson = readJson("server.json");
     const packageJson = readJson("package.json");
+    expect(readJson("chatgpt-app-submission.json").app_info).toMatchObject({
+      display_name: mcpDisplayName,
+    });
+    expect(mcpDisplayName).toBe(mcpTitle);
 
     expect(serverJson).toMatchObject({
       $schema: mcpRegistrySchema,

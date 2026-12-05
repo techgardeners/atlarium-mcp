@@ -1,16 +1,18 @@
 {
-  "name": "Atlarium Habitat Database MCP",
-  "title": "Atlarium Habitat Database MCP",
+  "name": "Atlarium Habitat Database",
+  "title": "Atlarium Habitat Database",
   "slug": "atlarium-habitat-database",
-  "description": "Atlarium MCP is a public read-only MCP server that gives AI agents structured access to data and advisory functions for aquariums, marine tanks, coldwater systems, terrariums, paludariums and vivariums. It includes animals, plants, products, guides, algae, diseases, plant problems, medicines, compatibility, fertilization, habitat planning and public aquarium calculators.",
+  "description": "Atlarium Habitat Database is a public read-only MCP server that gives AI agents structured access to data and advisory functions for aquariums, marine tanks, coldwater systems, terrariums, paludariums and vivariums. It includes animals, plants, products, guides, algae, diseases, plant problems, medicines, compatibility, fertilization, habitat planning and public aquarium calculators.",
   "shortDescription": "Structured habitat data and advisory tools for aquariums, marine tanks, terrariums and paludariums.",
-  "version": "2.0.3",
+  "version": "2.1.0",
   "homepage": "https://atlarium.bio/mcp",
   "icons": [
     {
       "src": "https://atlarium.bio/apple-icon.png",
       "mimeType": "image/png",
-      "sizes": ["180x180"]
+      "sizes": [
+        "180x180"
+      ]
     }
   ],
   "documentationUrl": "https://atlarium.bio/mcp",
@@ -83,7 +85,15 @@
     "calculate_water_chemistry",
     "convert_units",
     "calculate_equipment_requirements",
-    "suggest_habitat_for_tank"
+    "suggest_habitat_for_tank",
+    "search_atlas",
+    "list_atlas_filters",
+    "get_atlas_profile",
+    "search_biological_issues",
+    "get_biological_issue_profile",
+    "get_brand_profile",
+    "get_compatibility_recommendations",
+    "prepare_species_game"
   ],
   "resources": [
     {
