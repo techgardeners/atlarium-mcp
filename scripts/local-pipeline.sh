@@ -39,6 +39,21 @@ run pnpm test
 run pnpm build
 run pnpm audit:prod
 
+# Neo's default bridge cannot resolve npm. Use a temporary builder on the
+# isolated outbound bridge provisioned by Aquarium, without changing defaults.
+if [ "${DOCKER_HOST:-}" = "ssh://neo" ]; then
+  network=aquarium-release-build
+  spec='{{.Driver}} {{.Internal}} {{index .Options "com.docker.network.bridge.enable_icc"}}'
+  if [ "$("$DOCKER_BIN" network inspect "$network" --format "$spec")" != "bridge false false" ]; then
+    printf "On Neo, provision %s as an outbound Docker bridge with com.docker.network.bridge.enable_icc=false.\n" "$network" >&2
+    exit 1
+  fi
+  builder="atlarium-mcp-$(date +%s)-$$"
+  run "$DOCKER_BIN" buildx create --name "$builder" --driver docker-container --driver-opt "network=$network" "$DOCKER_HOST"
+  trap '"$DOCKER_BIN" buildx rm "$builder" || printf "Remove temporary builder %s on Neo.\n" "$builder" >&2' EXIT
+  export BUILDX_BUILDER="$builder"
+fi
+
 if [ "$PUSH_IMAGE" = "true" ]; then
   if inspect_output="$("$DOCKER_BIN" buildx imagetools inspect "$IMAGE:$TAG" 2>&1)"; then
     printf "\nRefusing to overwrite immutable image tag %s:%s.\n" "$IMAGE" "$TAG" >&2
