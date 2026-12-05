@@ -1,8 +1,10 @@
+import { atlasMetrics } from "../src/apps/habitat-explorer-ui/src/explorer-labels.js";
 import { describe, expect, it } from "vitest";
 
 import {
   brandLogoFor,
   extractPayload,
+  detailToolFor,
   imageFor,
   itemsFrom,
   productMetrics,
@@ -12,6 +14,17 @@ import {
 } from "../src/apps/habitat-explorer-ui/src/data.js";
 
 describe("Habitat Explorer production payload normalization", () => {
+  it("connects public catalog searches to the corresponding detail tools", () => {
+    expect(detailToolFor("search_atlas")).toBe("get_atlas_profile");
+    expect(detailToolFor("list_product_brands")).toBe("get_brand_profile");
+    expect(detailToolFor("search_biological_issues")).toBe("get_biological_issue_profile");
+    expect(viewKind("get_biological_issue_profile")).toBe("diagnostic");
+    expect(atlasMetrics({
+      HUMIDITY: { evidenceStatus: "VERIFIED", min: 60, max: 80 },
+      PH: { evidenceStatus: "PENDING_EDITORIAL_REVIEW", min: 6, max: 7 },
+    }, "it")).toEqual([{ label: "Umidità", value: "60–80 %" }]);
+  });
+
   it("preserves MCP error state for plain-text, nested and JSON-RPC error results", () => {
     expect(
       extractPayload({

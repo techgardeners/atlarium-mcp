@@ -153,8 +153,14 @@ export const searchProductsSchema = z
   })
   .strict();
 
+const marineParameters = {
+  salinity_ppt: z.number().min(0).max(100).optional().describe("Salinity in parts per thousand."),
+  specific_gravity: z.number().min(0.98).max(1.1).optional().describe("Water specific gravity."),
+};
+
 export const compatibilitySchema = z
   .object({
+    ...marineParameters,
     species: z
       .array(speciesName)
       .min(1)
@@ -713,10 +719,60 @@ export const habitatSuggestionSchema = z
       .enum(["easy", "balanced", "expert"])
       .optional()
       .describe("Desired care difficulty for the habitat plan."),
-    tds: hardness.optional().describe("Total dissolved solids value for habitat matching."),
+    ...marineParameters,
+    tds: z.number().min(0).max(10_000).optional().describe("Total dissolved solids value for habitat matching."),
     water_type: z
       .enum(["FRESHWATER", "MARINE", "BRACKISH", "TERRESTRIAL", "SEMI_AQUATIC"])
       .optional()
       .describe("Target habitat water or environment type."),
   })
   .strict();
+
+const explorerLanguage = z.enum(["en", "it", "es", "fr", "de", "pt"]).optional()
+  .describe("Preferred public catalog language.");
+const atlasType = z.enum(["FISH", "PLANT", "INVERTEBRATE", "AMPHIBIAN", "REPTILE", "TERRESTRIAL_INVERTEBRATE", "MICRO_LIFE"])
+  .describe("Atlas species type.");
+const atlasWater = z.enum(["freshwater", "brackish", "marine", "terrestrial", "semi-aquatic"])
+  .optional().describe("Habitat environment.");
+const explorerPage = {
+  limit: suggestionLimit,
+  offset: z.number().int().min(0).max(100_000).optional().describe("Zero-based result offset."),
+};
+const atlasFacet = searchText.min(1).optional().describe("Exact option value returned by list_atlas_filters.");
+export const atlasSearchSchema = z.object({
+  type: atlasType, language: explorerLanguage, ...explorerPage,
+  query: searchText.min(1).optional().describe("Common name, scientific name or alias."),
+  sort: z.enum(["commonName", "scientificName", "difficulty"]).optional().describe("Sort field."),
+  sort_direction: z.enum(["asc", "desc"]).optional().describe("Sort direction."),
+  filters: z.object({
+    waterType: atlasWater, originRegion: atlasFacet, family: atlasFacet, category: atlasFacet,
+    plantLayout: atlasFacet, growthRate: atlasFacet, lightDemand: atlasFacet, tankLevel: atlasFacet,
+    sociality: atlasFacet, adultSize: atlasFacet, invertebrateType: atlasFacet, ecologicalRole: atlasFacet,
+    uvbDemand: atlasFacet, humidityLevel: atlasFacet,
+  }).strict().optional().describe("Atlas filters for this species type."),
+}).strict();
+export const atlasFiltersSchema = z.object({
+  type: atlasType, language: explorerLanguage, water_type: atlasWater,
+}).strict();
+export const atlasProfileSchema = z.object({
+  type: atlasType, language: explorerLanguage, slug: singleSlug,
+}).strict();
+export const brandProfileSchema = z.object({
+  slug: singleSlug, language: explorerLanguage, ...explorerPage,
+}).strict();
+export const recommendationsSchema = habitatSuggestionSchema.omit({
+  beginner_friendly: true, planted_tank: true,
+}).extend({
+  ...explorerPage, language: explorerLanguage,
+  group: z.enum(["fish", "plants", "invertebrates", "products"]).describe("Group of candidates to evaluate."),
+  water_type: z.enum(["FRESHWATER", "MARINE", "BRACKISH"]).optional().describe("Water environment."),
+});
+export const practiceSchema = z.object({
+  language: explorerLanguage,
+  mode: z.enum(["PHOTO_NAME", "NAME_PHOTO", "PHOTO_ORIGIN", "MEMORY", "PUZZLE_15"]).describe("Practice activity."),
+  difficulty: z.enum(["SIMPLE", "MEDIUM", "HARD"]).optional().describe("Practice difficulty, simple by default."),
+  scope: z.enum(["ALL", "FISH", "PLANT", "INVERTEBRATE", "AMPHIBIAN", "REPTILE", "TERRESTRIAL_INVERTEBRATE"])
+    .optional().describe("Species group included in the activity."),
+  name_mode: z.enum(["COMMON", "SCIENTIFIC"]).optional().describe("Common or scientific species names."),
+  seed: z.string().min(1).max(64).optional().describe("Change the seed for a different reproducible activity."),
+}).strict();

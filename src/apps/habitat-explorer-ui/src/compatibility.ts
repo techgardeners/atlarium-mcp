@@ -47,17 +47,26 @@ const exactTranslations: Record<Exclude<Language, "en">, Record<string, string>>
 };
 
 const parameterLabels: Record<Exclude<Language, "en">, Record<string, string>> = {
-  it: { pH: "pH", GH: "GH", KH: "KH", temperature: "temperatura" },
-  es: { pH: "pH", GH: "GH", KH: "KH", temperature: "temperatura" },
+  it: { salinity: "salinità", "specific gravity": "peso specifico", pH: "pH", GH: "GH", KH: "KH", temperature: "temperatura" },
+  es: { salinity: "salinidad", "specific gravity": "densidad relativa", pH: "pH", GH: "GH", KH: "KH", temperature: "temperatura" },
 };
 
 const decimalToken = String.raw`-?\d+(?:[.,]\d+)?`;
 const rangeBoundToken = String.raw`(?:${decimalToken}|-)`;
 const outsideRangePattern = new RegExp(
-  String.raw`^(.+): (pH|GH|KH|temperature) (${decimalToken}) is outside (${rangeBoundToken}-${rangeBoundToken})\.$`,
+  String.raw`^(.+): (pH|GH|KH|temperature|salinity|specific gravity) (${decimalToken}) is outside (${rangeBoundToken}-${rangeBoundToken})\.$`,
 );
 
 function localizeTemplate(value: string, language: Exclude<Language, "en">) {
+  if (value === "The selected fish have no recorded water environment in common.") {
+    return language === "it" ? "I pesci selezionati non condividono alcun tipo di acqua documentato."
+      : "Los peces seleccionados no comparten ningún tipo de agua documentado.";
+  }
+  const missingRange = value.match(/^(.+) has no recorded range for the requested marine parameter\.$/);
+  if (missingRange) {
+    return language === "it" ? `Manca l’intervallo del parametro marino richiesto per ${missingRange[1]}.`
+      : `Falta el intervalo del parámetro marino solicitado para ${missingRange[1]}.`;
+  }
   const carefulMatch = value.match(/^(.+) may require careful tankmate verification\.$/);
   if (carefulMatch) {
     return language === "it"
@@ -81,7 +90,7 @@ function localizeTemplate(value: string, language: Exclude<Language, "en">) {
       : `${outsideMatch[1]}: ${label} ${outsideMatch[3]} está fuera del intervalo ${outsideMatch[4]}.`;
   }
 
-  const overlapMatch = value.match(/^(pH|GH|KH|temperature) ranges do not clearly overlap across all selected species\.$/);
+  const overlapMatch = value.match(/^(pH|GH|KH|temperature|salinity|specific gravity) ranges do not clearly overlap across all selected species\.$/);
   if (overlapMatch) {
     const parameter = overlapMatch[1] ?? "";
     const label = parameterLabels[language]?.[parameter] ?? parameter;

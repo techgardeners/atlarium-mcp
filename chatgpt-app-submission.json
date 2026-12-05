@@ -4,7 +4,7 @@
   "app_info": {
     "display_name": "Atlarium Habitat Database MCP",
     "subtitle": "Plan habitat care",
-    "description": "Atlarium helps users explore public habitat data for aquariums and related habitat systems in ChatGPT. It can search species, plants, products, guides, diagnostics, medicines and fertilization references, check compatibility and generate advisory tank and fertilization plans. It also estimates tank volume, weight, glass panel thickness and deflection, water chemistry, dosing and equipment needs. The app is read-only and does not expose Atlarium accounts, private workspaces, admin APIs or write operations.",
+    "description": "Atlarium helps users explore public habitat data for aquariums and related habitat systems in ChatGPT. It can search species, plants, products, guides, diagnostics, medicines and fertilization references, check compatibility and generate advisory tank and fertilization plans. It also estimates tank volume, weight, glass panel thickness and deflection, water chemistry, dosing and equipment needs. The app is read-only and does not expose Atlarium accounts, private workspaces, admin APIs or write operations. It also provides the curated species Atlas, brand profiles, biological issue references and five species practice modes.",
     "category": "EDUCATION"
   },
   "tools": {
@@ -472,6 +472,102 @@
       },
       "justifications": {
         "read_only_justification": "Only generates an advisory habitat plan from supplied tank parameters and public data without saving a workspace or tank profile.",
+        "open_world_justification": "Does not publish content, send messages, submit external forms, or modify public internet state or third-party systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke access, charge money, or perform irreversible actions."
+      }
+    },
+    "search_atlas": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Search curated fish, plants, invertebrates, amphibians, reptiles, terrestrial invertebrates and micro-life by name and Atlas filters. Use this search for marine and brackish species. Uses public data without modifying stored records.",
+        "open_world_justification": "Does not publish content, send messages, submit external forms, or modify public internet state or third-party systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke access, charge money, or perform irreversible actions."
+      }
+    },
+    "list_atlas_filters": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Discover categories and available Atlas filter values for a species type and environment. Uses public data without modifying stored records.",
+        "open_world_justification": "Does not publish content, send messages, submit external forms, or modify public internet state or third-party systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke access, charge money, or perform irreversible actions."
+      }
+    },
+    "get_atlas_profile": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Read a curated species profile, requirements, taxonomy, source links and credits using the type and slug from search_atlas. Uses public data without modifying stored records.",
+        "open_world_justification": "Does not publish content, send messages, submit external forms, or modify public internet state or third-party systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke access, charge money, or perform irreversible actions."
+      }
+    },
+    "search_biological_issues": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Search published habitat observations and biological issue references. Uses public data without modifying stored records.",
+        "open_world_justification": "Does not publish content, send messages, submit external forms, or modify public internet state or third-party systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke access, charge money, or perform irreversible actions."
+      }
+    },
+    "get_biological_issue_profile": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Look up a published biological issue by the slug returned by search_biological_issues. Uses public data without modifying stored records.",
+        "open_world_justification": "Does not publish content, send messages, submit external forms, or modify public internet state or third-party systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke access, charge money, or perform irreversible actions."
+      }
+    },
+    "get_brand_profile": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Read brand details and a page of public equipment and fertilizer product slugs from list_product_brands. Uses public data without modifying stored records.",
+        "open_world_justification": "Does not publish content, send messages, submit external forms, or modify public internet state or third-party systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke access, charge money, or perform irreversible actions."
+      }
+    },
+    "get_compatibility_recommendations": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Page through compatible fish, plants, invertebrates or products for a tank. Review candidates, reasons and warnings separately. Uses public data without modifying stored records.",
+        "open_world_justification": "Does not publish content, send messages, submit external forms, or modify public internet state or third-party systems.",
+        "destructive_justification": "Does not delete, overwrite, revoke access, charge money, or perform irreversible actions."
+      }
+    },
+    "prepare_species_game": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Prepare a reproducible species quiz, memory deck or sliding puzzle with images and an answer key. Reveal answers only after the learner responds. Scores are never saved. Uses public data without modifying stored records.",
         "open_world_justification": "Does not publish content, send messages, submit external forms, or modify public internet state or third-party systems.",
         "destructive_justification": "Does not delete, overwrite, revoke access, charge money, or perform irreversible actions."
       }

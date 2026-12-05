@@ -9,6 +9,12 @@ import type {
   getProfileSchema,
   getPathProfileSchema,
   habitatSuggestionSchema,
+  atlasSearchSchema,
+  atlasFiltersSchema,
+  atlasProfileSchema,
+  brandProfileSchema,
+  recommendationsSchema,
+  practiceSchema,
   listProductBrandsSchema,
   listProductCategoriesSchema,
   searchDiagnosticsSchema,
@@ -131,8 +137,10 @@ export class AtlariumApiClient {
   }
 
   async checkSpeciesCompatibility(input: CompatibilityInput) {
-    return this.post("compatibility", {
+    const result = await this.post("compatibility", {
       species: input.species,
+      salinity_ppt: input.salinity_ppt,
+      specific_gravity: input.specific_gravity,
       language: this.language(input.language),
       tank_liters: input.tank_liters,
       ph: input.ph,
@@ -140,6 +148,13 @@ export class AtlariumApiClient {
       kh: input.kh,
       temperature: input.temperature,
     });
+    if (!isSearchRecord(result) || !Array.isArray(result.species_profiles)) {
+      throw new ToolExecutionError("atlarium_api_error", "Missing compatibility profiles.", 502);
+    }
+    if (!result.species_profiles.length) {
+      throw new ToolExecutionError("not_found", "No requested fish matched. Use search_atlas with type FISH to find published slugs.", 404);
+    }
+    return result;
   }
 
   async getWaterParameters(input: WaterParametersInput) {
@@ -199,6 +214,51 @@ export class AtlariumApiClient {
 
   async getPlantProblemProfile(input: GetProfileInput) {
     return this.get(`diagnostics/plant-problems/${encodeURIComponent(input.slug)}`, {
+      language: this.language(input.language),
+    });
+  }
+
+  async searchAtlas(input: z.infer<typeof atlasSearchSchema>) {
+    return this.post("explorer/search", { ...input, language: input.language ?? this.config.MCP_DEFAULT_LANGUAGE });
+  }
+
+  async atlasFilters(input: z.infer<typeof atlasFiltersSchema>) {
+    return this.post("explorer/filters", { ...input, language: input.language ?? this.config.MCP_DEFAULT_LANGUAGE });
+  }
+
+  async atlasProfile(input: z.infer<typeof atlasProfileSchema>) {
+    return this.post("explorer/profile", { ...input, language: input.language ?? this.config.MCP_DEFAULT_LANGUAGE });
+  }
+
+  async brandProfile(input: z.infer<typeof brandProfileSchema>) {
+    return this.post("explorer/brand", { ...input, language: input.language ?? this.config.MCP_DEFAULT_LANGUAGE });
+  }
+
+  async speciesPractice(input: z.infer<typeof practiceSchema>) {
+    return this.post("explorer/practice", { ...input, language: input.language ?? this.config.MCP_DEFAULT_LANGUAGE });
+  }
+
+  async compatibilityPage(input: z.infer<typeof recommendationsSchema>) {
+    return this.post("explorer/recommendations", {
+      group: input.group, locale: input.language ?? this.config.MCP_DEFAULT_LANGUAGE,
+      offset: input.offset ?? 0, limit: input.limit ?? 10,
+      input: {
+        volumeLiters: input.tank_liters, waterType: input.water_type ?? "FRESHWATER",
+        ph: input.ph ?? null, gh: input.gh ?? null, kh: input.kh ?? null, tds: input.tds ?? null,
+        temperatureC: input.temperature ?? null, salinityPpt: input.salinity_ppt ?? null,
+        specificGravity: input.specific_gravity ?? null, co2: input.co2 ?? null,
+        lightLevel: input.light_level ?? null, setupIntent: input.setup_intent ?? null,
+        targetDifficulty: input.target_difficulty ?? null,
+      },
+    });
+  }
+
+  async searchBiologicalIssues(input: SearchDiagnosticsInput) {
+    return this.search("diagnostics/biological-issues", input);
+  }
+
+  async getBiologicalIssueProfile(input: GetProfileInput) {
+    return this.get(`diagnostics/biological-issues/${encodeURIComponent(input.slug)}`, {
       language: this.language(input.language),
     });
   }

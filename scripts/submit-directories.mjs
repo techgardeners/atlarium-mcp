@@ -108,7 +108,7 @@ const connectionBlock = [
 const safetyStatement =
   "Atlarium Habitat Database MCP is read-only. It does not expose user accounts, workspaces, admin APIs, private data or write operations.";
 const surfaceStatement =
-  "Surface: 39 public read-only tools for catalog data, diagnostics, products, fertilization, calculators, compatibility and habitat planning.";
+  `Surface: ${distributionRegistry.release.tools} public read-only tools for habitat data, diagnostics, calculators, recommendations and species practice.`;
 
 const markdownPayload = `# ${name}
 

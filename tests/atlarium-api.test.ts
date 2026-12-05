@@ -22,6 +22,32 @@ beforeEach(() => {
 });
 
 describe("Atlarium API client", () => {
+  it("forwards marine measurements and refuses a compatibility verdict without matches", async () => {
+    const api = new AtlariumApiClient(config, fetchMock);
+    fetchMock.mockResolvedValueOnce(Response.json({ species_profiles: [], compatibility_level: "compatible_with_caution" }));
+    await expect(api.checkSpeciesCompatibility({
+      species: ["unmatched"], salinity_ppt: 0, specific_gravity: 1,
+    })).rejects.toMatchObject({ code: "not_found" });
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toMatchObject({ salinity_ppt: 0, specific_gravity: 1 });
+  });
+
+  it("maps paginated marine recommendations without losing zeros or missing parameters", async () => {
+    const api = new AtlariumApiClient(config, fetchMock);
+    await api.compatibilityPage({
+      group: "invertebrates", language: "fr", water_type: "MARINE", tank_liters: 250,
+      gh: 0, salinity_ppt: 35, specific_gravity: 1.026, tds: 1500, offset: 10, limit: 5,
+    });
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url.pathname).toBe("/api/public/mcp/v1/explorer/recommendations");
+    expect(JSON.parse(init.body)).toEqual({
+      group: "invertebrates", locale: "fr", offset: 10, limit: 5,
+      input: {
+        volumeLiters: 250, waterType: "MARINE", gh: 0, tds: 1500, salinityPpt: 35, specificGravity: 1.026,
+        ph: null, kh: null, temperatureC: null, co2: null, lightLevel: null, setupIntent: null, targetDifficulty: null,
+      },
+    });
+  });
+
   it("maps search_fish inputs to the public provider query contract", async () => {
     const api = new AtlariumApiClient(config, fetchMock);
 

@@ -747,6 +747,18 @@ try {
     } else {
       await page.locator("main").screenshot({ path: screenshotPath });
     }
+    if (item.name === "v4-search-desktop-light-en") {
+      await page.evaluate(() => {
+        window.openai.callTool = async (tool, data) => ({ structuredContent: { tool, data } });
+      });
+      await page.locator(".result-card").first().getByRole("button").last().click();
+      await page.locator(".profile-view").waitFor();
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent("openai:set_globals", {
+        detail: { globals: { theme: "dark" } },
+      })));
+      await page.getByRole("button", { name: /Back/ }).click();
+      await page.locator(".collection-view").waitFor();
+    }
     await context.close();
   }
 

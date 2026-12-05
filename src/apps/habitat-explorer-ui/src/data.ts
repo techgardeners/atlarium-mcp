@@ -557,6 +557,7 @@ export function viewKind(tool: string): ViewKind {
   if (tool === "suggest_habitat_for_tank") return "habitat";
   if ([
     "match_diagnostic_profiles",
+    "get_biological_issue_profile",
     "get_algae_profile",
     "get_disease_profile",
     "get_plant_problem_profile",
@@ -576,6 +577,9 @@ export function viewKind(tool: string): ViewKind {
 
 export function detailToolFor(searchTool: string) {
   const mapping: Record<string, string> = {
+    search_atlas: "get_atlas_profile",
+    search_biological_issues: "get_biological_issue_profile",
+    list_product_brands: "get_brand_profile",
     search_fish: "get_fish_profile",
     search_plants: "get_plant_profile",
     search_products: "get_product_profile",

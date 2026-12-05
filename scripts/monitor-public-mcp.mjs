@@ -65,6 +65,14 @@ const expectedTools = [
   "convert_units",
   "calculate_equipment_requirements",
   "suggest_habitat_for_tank",
+  "search_atlas",
+  "list_atlas_filters",
+  "get_atlas_profile",
+  "search_biological_issues",
+  "get_biological_issue_profile",
+  "get_brand_profile",
+  "get_compatibility_recommendations",
+  "prepare_species_game",
 ];
 const expectedResourceUri = "ui://widget/habitat-explorer.v4.html";
 const expectedLegacyResourceUris = [

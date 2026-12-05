@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
@@ -44,9 +45,46 @@ const expectedTools = [
   "convert_units",
   "calculate_equipment_requirements",
   "suggest_habitat_for_tank",
+  "search_atlas",
+  "list_atlas_filters",
+  "get_atlas_profile",
+  "search_biological_issues",
+  "get_biological_issue_profile",
+  "get_brand_profile",
+  "get_compatibility_recommendations",
+  "prepare_species_game",
 ];
 
+const detailTools = {
+  search_fish: "get_fish_profile",
+  search_plants: "get_plant_profile",
+  search_products: "get_product_profile",
+  search_algae: "get_algae_profile",
+  search_diseases: "get_disease_profile",
+  search_medicines: "get_medicine_profile",
+  search_plant_problems: "get_plant_problem_profile",
+  search_guides: "get_guide",
+  search_fertilization_regimes: "get_fertilization_regime",
+  search_fertilizers: "get_fertilizer_profile",
+  search_equipment: "get_equipment_profile",
+  search_atlas: "get_atlas_profile",
+  search_biological_issues: "get_biological_issue_profile",
+  list_product_brands: "get_brand_profile",
+};
+
+const plan = { language: "en", volume_liters: 90, regime: "SEACHEM" };
 const toolCalls = [
+  ["suggest_species_for_tank", { tank_liters: 90, limit: 1 }],
+  ["match_diagnostic_profiles", { query: "green", limit: 1 }],
+  ["calculate_fertilizer_dose", { volume_liters: 90, brand_name: "Seachem", product_name: "Flourish Comprehensive" }],
+  ["calculate_nutrient_gaps", plan],
+  ["calculate_weekly_dose_totals", plan],
+  ["list_atlas_filters", { type: "REPTILE" }],
+  ["search_atlas", { type: "REPTILE", limit: 1 }],
+  ["search_biological_issues", { limit: 1 }],
+  ["list_product_brands", { language: "en" }],
+  ["get_compatibility_recommendations", { group: "plants", tank_liters: 90, limit: 1 }],
+  ["prepare_species_game", { mode: "PUZZLE_15", scope: "FISH" }],
   ["search_fish", { query: "acara", language: "en", limit: 1 }],
   ["search_algae", { query: "green", language: "en", limit: 1 }],
   ["list_product_categories", { language: "en" }],
@@ -75,7 +113,7 @@ const toolCalls = [
     electricity: { wattage: 100, hours_per_day: 10, duty_cycle_percent: 50, cost_per_kwh: 0.2 },
   }],
   ["calculate_water_change", { volume_liters: 120, change_percent: 30, changes_per_week: 1 }],
-  ["generate_fertilization_plan", { language: "en", volume_liters: 90, regime: "SEACHEM" }],
+  ["generate_fertilization_plan", plan],
   ["suggest_habitat_for_tank", { language: "en", tank_liters: 120, planted_tank: true, limit: 3 }],
   ["search_guides", { query: "temperature", language: "en", limit: 1 }],
 ];
@@ -133,6 +171,11 @@ try {
   }
   console.log(`prompts/list ok: ${promptNames.length} guided prompts`);
 
+  const checked = new Set();
+  for (const name of Object.keys(detailTools)) {
+    if (!toolCalls.some(([tool]) => tool === name)) toolCalls.push([name, { language: "en", limit: 1 }]);
+  }
+  // Resolve details from the returned slugs so the release check follows catalog changes.
   for (const [name, args] of toolCalls) {
     const result = await client.callTool(
       { name, arguments: args },
@@ -143,6 +186,23 @@ try {
       throw new Error(`${name} returned isError: ${previewToolText(result)}`);
     }
     const data = result.structuredContent?.data;
+    if (!data || typeof data !== "object") throw new Error(`${name} lacks structured output`);
+    assert.equal(result.structuredContent.tool, name);
+    assert.deepEqual(data, JSON.parse(result.content.find(item => item.type === "text").text));
+    checked.add(name);
+    const detail = detailTools[name];
+    if (detail) {
+      const slug = (data.results ?? data.brands)?.[0]?.slug;
+      if (!slug) throw new Error(`${name} returned no public slug`);
+      if (name === "search_fish") {
+        toolCalls.push(["get_water_parameters", { slug, type: "fish" }],
+          ["check_species_compatibility", { species: [slug] }]);
+      }
+      toolCalls.push([detail, { slug, ...(name === "search_atlas" ? { type: args.type } : {}) }]);
+    }
+    if (name === "prepare_species_game" && new Set(data.tiles).size !== 16) throw new Error("Incomplete puzzle");
+    if (name === "get_compatibility_recommendations" &&
+      (!Array.isArray(data.results) || !Array.isArray(data.review))) throw new Error("Missing recommendation groups");
     if (name === "calculate_tank_weight" &&
       (!data?.glass_design?.isValid || data.glass_design.panels?.front?.effectiveSpanMm !== 600)) {
       throw new Error("Missing or incorrect center-braced glass panel estimate");
@@ -152,8 +212,10 @@ try {
         if (data?.[group] == null) throw new Error(`${name} is missing ${group}`);
       }
     }
-    console.log(`${name} ok: ${previewToolText(result)}`);
+    console.log(`${name} ok`);
   }
+  assertToolSurface([...checked]);
+  console.log(`Validated ${checked.size} tools end to end.`);
 } finally {
   await client.close();
 }

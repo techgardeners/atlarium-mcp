@@ -13,9 +13,9 @@
   <a href="https://github.com/techgardeners/atlarium-mcp/actions/workflows/mcp-directory-audit.yml"><img alt="MCP Directory Audit" src="https://github.com/techgardeners/atlarium-mcp/actions/workflows/mcp-directory-audit.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/techgardeners/atlarium-mcp"></a>
   <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=bio.atlarium%2Fhabitat-database"><img alt="Official MCP Registry" src="https://img.shields.io/badge/Official_MCP_Registry-bio.atlarium%2Fhabitat--database-0E7C86"></a>
-  <img alt="Version 2.0.3" src="https://img.shields.io/badge/version-2.0.3-0E7C86">
+  <img alt="Version 2.1.0" src="https://img.shields.io/badge/version-2.1.0-0E7C86">
   <img alt="Transport: Streamable HTTP" src="https://img.shields.io/badge/transport-Streamable_HTTP-145C9E">
-  <img alt="Read-only MCP tools" src="https://img.shields.io/badge/tools-39_read--only-2D7D46">
+  <img alt="Read-only MCP tools" src="https://img.shields.io/badge/tools-47_read--only-2D7D46">
   <img alt="Prompts enabled" src="https://img.shields.io/badge/prompts-enabled-6B7280">
   <img alt="Auth none" src="https://img.shields.io/badge/auth-none-4B5563">
 </p>
@@ -34,7 +34,7 @@
 
 Atlarium Habitat Database MCP gives AI agents structured access to public
 Atlarium data and advisory functions for aquariums, marine tanks, coldwater
-systems, terrariums, paludariums and vivariums. It exposes 39 public read-only
+systems, terrariums, paludariums and vivariums. It exposes 47 public read-only
 tools for species, plants, products, guides, algae, diseases, plant problems,
 medicines, compatibility, fertilization, calculators and complete habitat
 planning without exposing Atlarium accounts, private workspaces, admin APIs or
@@ -45,10 +45,10 @@ write operations.
 | Surface | Value |
 | --- | --- |
 | MCP endpoint | `https://mcp.atlarium.bio/mcp` |
-| MCP version | `2.0.3` |
+| MCP version | `2.1.0` |
 | Transport | Streamable HTTP |
 | Authentication | none |
-| Tool surface | 39 public read-only tools |
+| Tool surface | 47 public read-only tools |
 | Prompts | 9 guided public prompts |
 | Apps widget | `ui://widget/habitat-explorer.v4.html` |
 | Server card | `https://mcp.atlarium.bio/.well-known/mcp/server-card.json` |
@@ -117,7 +117,7 @@ pnpm mcp:monitor:public
 | VS Code | Copy `examples/vscode/mcp.json`; VS Code uses `type: "http"` for remote MCP servers. |
 | Antigravity | Use `examples/antigravity/mcp.json` only in builds that support remote MCP servers. |
 | Generic Streamable HTTP | Use the JSON-RPC examples in `examples/generic-streamable-http`. |
-| ChatGPT Apps | The existing app version `1.0.0` is approved in the OpenAI dashboard. The corrected `2.0.3` package was resubmitted on 2026-08-29 with taxonomy-stable tests and OpenAI Platform now shows `Review`. Use `examples/chatgpt-apps` and `docs/chatgpt-review-remediation.md` for review notes and smoke prompts. |
+| ChatGPT Apps | The 2.1.0 submission metadata is prepared in `chatgpt-app-submission.json`. Catalog clients keep their reviewed tool list until OpenAI accepts and publishes a new version. |
 
 These are compatibility notes, not vendor endorsements. Do not make vendor or
 directory support claims for ChatGPT, Claude, Cursor, Windsurf, VS Code,
@@ -145,15 +145,16 @@ Widget-only development screenshots and a short demo recording are checked in
 under `docs/assets/chatgpt-screenshots/` and `docs/assets/chatgpt-app-demo.mp4`.
 Real host-level web and responsive 390x844 captures are stored under
 `docs/assets/chatgpt-screenshots/real-host/`; native iOS/Android recording is
-still required for the final review package. The v4 / `2.0.3` candidate is live
-at the MCP endpoint but is not yet approved as the new ChatGPT App version; do
-not describe that app submission as approved until OpenAI accepts it. The
-existing dashboard app version `1.0.0` is approved.
+still required for the final review package. The 2.1.0 server release includes updated
+local metadata. The new tools and parameters require a separate catalog review.
 
 ## Tool Surface
 
 | Area | Tools |
 | --- | --- |
+| Atlas and practice | `search_atlas`, `list_atlas_filters`, `get_atlas_profile`, `prepare_species_game` |
+| Biological issues | `search_biological_issues`, `get_biological_issue_profile` |
+| Brand and recommendations | `get_brand_profile`, `get_compatibility_recommendations` |
 | Fish and aquatic animals | `search_fish`, `get_fish_profile` |
 | Aquatic plants | `search_plants`, `get_plant_profile` |
 | Products and guides | `search_products`, `get_product_profile`, `search_guides`, `get_guide` |
@@ -163,6 +164,18 @@ existing dashboard app version `1.0.0` is approved.
 | Fertilization | `search_fertilization_regimes`, `get_fertilization_regime`, `calculate_fertilizer_dose`, `calculate_nutrient_gaps`, `calculate_weekly_dose_totals`, `generate_fertilization_plan` |
 | Calculators | `calculate_tank_volume`, `calculate_tank_weight`, `calculate_water_change`, `calculate_water_chemistry`, `convert_units`, `calculate_equipment_requirements` |
 | Habitat planner | `suggest_habitat_for_tank` |
+
+Use `search_atlas` for marine or brackish fish and plants. The older
+`search_fish` and `search_plants` searches target freshwater species.
+`check_species_compatibility` compares matched fish and documented ranges.
+Salinity takes precedence over specific gravity. An absent marine range
+produces a warning, and no matches produce a tool error. Species practice
+includes three quizzes, memory and a sliding puzzle with no saved scores.
+
+The release validator calls each public tool, checks text against structured
+output and uses returned slugs to exercise detail lookups. To test a candidate
+against the public API, point `MCP_VALIDATE_PUBLIC_URL` at its local MCP
+endpoint and run `pnpm mcp:validate:public`.
 
 Every tool is registered with read-only annotations:
 `readOnlyHint: true`, `openWorldHint: false`, `destructiveHint: false`,
@@ -183,6 +196,38 @@ MCP clients receive plain JSON text; Apps-compatible hosts can also use
 
 <details>
 <summary><strong>Catalog, plants and guides</strong></summary>
+
+### `search_atlas`
+
+Search curated fish, plants, invertebrates, amphibians, reptiles, terrestrial invertebrates and micro-life by name and Atlas filters.
+
+### `list_atlas_filters`
+
+Discover categories and available Atlas filter values for a species type and environment.
+
+### `get_atlas_profile`
+
+Read a curated species profile, requirements, taxonomy, source links and credits using the type and slug from search_atlas.
+
+### `search_biological_issues`
+
+Search published habitat observations and biological issue references.
+
+### `get_biological_issue_profile`
+
+Look up a published biological issue by the slug returned by search_biological_issues.
+
+### `get_brand_profile`
+
+Read brand details and a page of public equipment and fertilizer product slugs from list_product_brands.
+
+### `get_compatibility_recommendations`
+
+Page through compatible fish, plants, invertebrates or products for a tank. Review candidates, reasons and warnings separately.
+
+### `prepare_species_game`
+
+Prepare a reproducible species quiz, memory deck or sliding puzzle with images and an answer key. Reveal answers only after the learner responds. Scores are never saved.
 
 ### `search_fish`
 
@@ -929,7 +974,7 @@ Output: advisory equipment estimates and electricity usage/cost summary.
 | Official MCP Registry | Published as `bio.atlarium/habitat-database`; release `2.0.3` is active and latest. |
 | GitHub | Canonical public source repository. |
 | Smithery | Smithery retired its proxy and CLI on October 31, 2026. Connect directly to https://mcp.atlarium.bio/mcp. [Service update](https://www.smithery.ai/future) |
-| Glama | Ownership verified; listing healthy with 39 tools and canonical V2 description. |
+| Glama | Ownership verified. The external listing may lag the live server. |
 | MCP.so | [Listed publicly](https://chat.mcp.so/server/atlarium-habitat-database-mcp/techgardeners); the `2.0.2` refresh is awaiting directory processing. |
 | PulseMCP | Listed publicly; verify badge policy before adding a badge. |
 | mcpservers.org | Listed publicly at [`techgardeners/atlarium-mcp`](https://mcpservers.org/servers/techgardeners/atlarium-mcp); no badge added yet. |

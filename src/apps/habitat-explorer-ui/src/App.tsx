@@ -5,6 +5,8 @@ import { Image } from "@openai/apps-sdk-ui/components/Image";
 import { ShimmerText } from "@openai/apps-sdk-ui/components/ShimmerText";
 import { useEffect, useMemo, useState } from "react";
 
+import { atlasMetrics, explorerLabel } from "./explorer-labels";
+import { Practice } from "./Practice";
 import mascotChameleon from "../assets/mascot-chameleon-accent.webp";
 import mascotFish from "../assets/mascot-fish-accent.webp";
 import {
@@ -13,6 +15,7 @@ import {
 } from "./calculation";
 import {
   callTool,
+  goBack,
   canRequestDisplayMode,
   persistWidgetState,
   requestDisplayMode,
@@ -189,7 +192,7 @@ function StateView({ kind, language }: { kind: "waiting" | "empty" | "error"; la
 function CollectionView({ payload, language }: ViewProps) {
   const copy = useCopy(language);
   const source = asRecord(payload.data);
-  const items = itemsFrom(payload.data).slice(0, 8);
+  const items = itemsFrom(payload.data).slice(0, 30);
   const restoredIndex = Number(window.openai?.widgetState?.selectedIndex ?? 0);
   const [selectedIndex, setSelectedIndex] = useState(
     Number.isInteger(restoredIndex) && restoredIndex >= 0 && restoredIndex < items.length ? restoredIndex : 0,
@@ -272,13 +275,23 @@ function CollectionView({ payload, language }: ViewProps) {
                 </span>
               </button>
               <MetricGrid metrics={directoryMetrics.length ? directoryMetrics.slice(0, 3) : productCollection ? productMetrics(item, 3) : primaryMetrics(item, 3)} language={language} />
-              {itemDetailTool && slug ? (
+              {["reasons", "warnings"].flatMap(key => {
+                const values = item[key];
+                return Array.isArray(values) ? values.map((value, i) => {
+                  const reason = asRecord(value);
+                  const label = explorerLabel("reasons", String(reason.code ?? value), language);
+                  return <p key={key + i}>{key === "warnings" ? "⚠ " : "· "}{localizeCompatibilityText(label, language)} {String(reason.value ?? "")}</p>;
+                }) : [];
+              })}
+              {itemDetailTool && slug && window.openai?.callTool ? (
                 <Button
                   color="secondary"
                   variant="outline"
                   size="md"
                   block
-                  onClick={() => void callTool(itemDetailTool, { slug, language })}
+                  onClick={() => void callTool(itemDetailTool, itemDetailTool === "get_atlas_profile"
+                    ? { slug, type: item.type, language: source.language_used ?? language }
+                    : { slug, language })}
                 >
                   {copy.details}
                 </Button>
@@ -298,8 +311,13 @@ function ProfileView({ payload, language, fullscreen }: ViewProps) {
   const slug = typeof item.slug === "string" ? item.slug : "";
   const canGetWater = slug && /fish|plant/.test(payload.tool);
   const followUp = copy.careFollowUp(titleFor(item));
-  const metrics = primaryMetrics(item, fullscreen ? 6 : 4);
-  const sections = textSections(summaryFor(item));
+  const metrics = [
+    ...primaryMetrics(item, fullscreen ? 6 : 4),
+    ...(payload.tool === "get_atlas_profile" ? atlasMetrics(item.requirements, language) : []),
+  ];
+  const sections = payload.tool === "get_atlas_profile"
+    ? Array.from(new Set([item.summary, item.description, item.care_notes])).flatMap(textSections)
+    : textSections(summaryFor(item));
   const visibleSections = fullscreen ? sections : sections.slice(0, 2);
   const hasMedia = Boolean(imageFor(item));
   return (
@@ -325,7 +343,7 @@ function ProfileView({ payload, language, fullscreen }: ViewProps) {
           </div>
         ) : null}
         <div className="action-row">
-          {canGetWater ? (
+          {canGetWater && window.openai?.callTool ? (
             <Button
               color="primary"
               size="lg"
@@ -338,7 +356,7 @@ function ProfileView({ payload, language, fullscreen }: ViewProps) {
             <Button color="secondary" variant="outline" size="lg" onClick={() => void requestDisplayMode(fullscreen ? "inline" : "fullscreen")}>
               {fullscreen ? copy.collapse : copy.expand}
             </Button>
-          ) : !canGetWater ? (
+          ) : !canGetWater && window.openai?.sendFollowUpMessage ? (
             <Button color="secondary" variant="outline" size="lg" onClick={() => sendFollowUp(followUp)}>
               {copy.askMore}
             </Button>
@@ -1012,7 +1030,52 @@ function CalculationView({ payload, language, fertilization = false }: ViewProps
 }
 
 function ResultView(props: ViewProps) {
-  const kind = viewKind(props.payload.tool);
+  const { payload, language } = props;
+  const data = asRecord(payload.data);
+  if (payload.tool === "prepare_species_game") {
+    return <Practice key={JSON.stringify(data)} data={data} language={language} />;
+  }
+  if (payload.tool === "list_atlas_filters") {
+    return <section className="facets">
+      <h1>{String(data.type)} · {String(data.total)}</h1>
+      {Object.entries({ ...asRecord(data.filters), category: data.categories }).map(([key, options]) =>
+        Array.isArray(options) && options.length > 0 ? <details key={key}>
+          <summary>{explorerLabel("facets", key, language)}</summary>
+          {options.map(asRecord).map(option => {
+            const value = String(option.value ?? option.slug);
+            return <button key={value} disabled={!window.openai?.callTool} type="button" onClick={() => void callTool("search_atlas", {
+              type: data.type, language: data.language_used ?? language, filters: { [key]: value },
+            })}>{String(option.label ?? option.name ?? value)}</button>;
+          })}
+        </details> : null)}
+    </section>;
+  }
+  if (payload.tool === "get_brand_profile") {
+    const { products, ...brand } = data;
+    return <>
+      <ProfileView {...props} payload={{ ...payload, data: brand }} />
+      {Array.isArray(products) && products.length > 0 && <CollectionView {...props} payload={{ tool: "search_products", data: { results: products } }} />}
+    </>;
+  }
+  if (payload.tool === "get_compatibility_recommendations") {
+    const titles = { en: ["Compatible", "Needs review"], it: ["Compatibili", "Da verificare"], es: ["Compatibles", "Por verificar"] }[language];
+    return <section>
+      {["results", "review"].map((key, i) => {
+        const results = data[key];
+        return Array.isArray(results) && (i === 0 || results.length > 0) && <section key={key}>
+          <h2>{titles[i]}</h2>
+          <CollectionView {...props} payload={{
+            tool: data.group === "products" ? "search_products" : "search_atlas",
+            data: { results, language_used: data.language_used },
+          }} />
+        </section>;
+      })}
+      <small>{{ it: "Compatibilità indicativa. Controlla gli avvisi e le condizioni reali dell’habitat.",
+        es: "Compatibilidad orientativa. Revisa los avisos y las condiciones reales del hábitat.",
+        en: String(data.disclaimer ?? "") }[language]}</small>
+    </section>;
+  }
+  const kind = viewKind(payload.tool);
   if (kind === "collection") return <CollectionView {...props} />;
   if (kind === "product") return <ProductProfileView {...props} />;
   if (kind === "compatibility") return <CompatibilityView {...props} />;
@@ -1044,6 +1107,9 @@ export function App() {
   return (
     <AppsSDKUIProvider linkComponent="a">
       <main className="app-shell" data-theme={host.theme} data-display-mode={host.displayMode} style={style}>
+        {Boolean(host.history?.length) && <Button color="secondary" variant="outline" size="md" onClick={goBack}>
+          ← {{ it: "Indietro", en: "Back", es: "Atrás" }[language]}
+        </Button>}
         {!host.payload ? (
           <StateView kind="waiting" language={language} />
         ) : host.payload.isError ? (
