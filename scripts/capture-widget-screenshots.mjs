@@ -345,7 +345,7 @@ const fixtures = {
   equipmentRequirements: {
     tool: "calculate_equipment_requirements",
     data: {
-      heater: { deltaC: 6, factor: 0.75, minimumWatts: 540, recommendedWatts: 600 },
+      heater: { deltaC: 6, factor: 1.03, minimumWatts: 108, recommendedWatts: 150, heaterCount: 1, status: "estimated" },
       electricity: { dailyCost: 0.12, kwhDay: 0.4, monthlyCost: 3.6, yearlyCost: 43.8 },
       lighting: { level: "medium", lumensPerLiter: 30, wattsPerLiter: 0.3 },
       disclaimer: "Backend disclaimer intentionally ignored by the localized widget.",

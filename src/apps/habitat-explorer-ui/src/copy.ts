@@ -156,7 +156,8 @@ const calculationLabels: Record<Language, Record<string, string>> = {
     "Millimeters": "Millimetri",
     "Millimoles": "Millimoli",
     "Minimum applications": "Somministrazioni minime",
-    "Minimum power": "Potenza minima",
+    "Estimated power": "Potenza stimata",
+    "Number of heaters": "Numero di riscaldatori",
     "Minimum weekly dose": "Dose settimanale minima",
     "Missing measurements": "Misurazioni mancanti",
     "Monthly cost": "Costo mensile",
@@ -317,7 +318,8 @@ const calculationLabels: Record<Language, Record<string, string>> = {
     "Millimeters": "Milímetros",
     "Millimoles": "Milimoles",
     "Minimum applications": "Aplicaciones mínimas",
-    "Minimum power": "Potencia mínima",
+    "Estimated power": "Potencia estimada",
+    "Number of heaters": "Número de calentadores",
     "Minimum weekly dose": "Dosis semanal mínima",
     "Missing measurements": "Mediciones ausentes",
     "Monthly cost": "Coste mensual",
@@ -400,6 +402,7 @@ const calculationLabels: Record<Language, Record<string, string>> = {
 
 const statusLabels: Record<Language, Record<string, string>> = {
   en: {
+    outside_heater_guide: "Outside heater guide", missing_inputs: "Incomplete data",
     above: "Above", algae: "Algae", bacterial: "Bacterial", balanced: "Balanced", below: "Below",
     brackish: "Brackish", compatible: "Compatible", "compatible with caution": "Compatible with caution",
     compatible_with_caution: "Compatible with caution", covered: "Covered", disease: "Disease", easy: "Easy",
@@ -414,6 +417,7 @@ const statusLabels: Record<Language, Record<string, string>> = {
     semi_aquatic: "Semi-aquatic", terrestrial: "Terrestrial", true: "Yes", unknown: "Unknown", viral: "Viral", yes: "Yes",
   },
   it: {
+    outside_heater_guide: "Fuori tabella", missing_inputs: "Dati incompleti",
     above: "Sopra", algae: "Alga", bacterial: "Batterica", balanced: "Bilanciato", below: "Sotto",
     brackish: "Acqua salmastra", compatible: "Compatibili", "compatible with caution": "Compatibili con cautela",
     compatible_with_caution: "Compatibili con cautela", covered: "Coperto", disease: "Malattia", easy: "Facile",
@@ -429,6 +433,7 @@ const statusLabels: Record<Language, Record<string, string>> = {
     viral: "Virale", yes: "Sì",
   },
   es: {
+    outside_heater_guide: "Fuera de tabla", missing_inputs: "Datos incompletos",
     above: "Por encima", algae: "Alga", bacterial: "Bacteriana", balanced: "Equilibrado", below: "Por debajo",
     brackish: "Agua salobre", compatible: "Compatibles", "compatible with caution": "Compatibles con precaución",
     compatible_with_caution: "Compatibles con precaución", covered: "Cubierto", disease: "Enfermedad", easy: "Fácil",

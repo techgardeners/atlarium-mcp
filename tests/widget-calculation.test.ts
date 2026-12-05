@@ -177,16 +177,22 @@ describe("Habitat Explorer calculation presentation", () => {
 
   it("normalizes heater, cost and lighting requirements without inventing a currency", () => {
     const ready = normalizeCalculationPresentation("calculate_equipment_requirements", {
-      heater: { deltaC: 6, factor: 0.75, minimumWatts: 540, recommendedWatts: 600 },
+      heater: { deltaC: 6, factor: 1.03, minimumWatts: 108, recommendedWatts: 150, heaterCount: 1, status: "estimated" },
       electricity: { dailyCost: 0.12, kwhDay: 0.4, monthlyCost: 3.6, yearlyCost: 43.8 },
       lighting: { level: "medium", lumensPerLiter: 30, wattsPerLiter: 0.3 },
     });
 
     expect(ready).toMatchObject({
       state: "ready",
-      hero: { label: "Recommended heater power", value: 600, unit: "W" },
+      hero: { label: "Recommended heater power", value: 150, unit: "W" },
       disclaimerKind: "equipment",
     });
+    expect(ready?.sections[0]?.metrics).toContainEqual({ label: "Estimated power", value: 108, unit: "W" });
+    for (const status of ["outside_heater_guide", "missing_inputs"]) {
+      expect(normalizeCalculationPresentation("calculate_equipment_requirements", {
+        heater: { status, minimumWatts: null, recommendedWatts: null },
+      })).toMatchObject({ hero: { label: "Heater", value: status } });
+    }
     const electricity = ready?.sections.find((section) => section.id === "electricity");
     expect(electricity?.metrics).toContainEqual({ label: "Monthly cost", value: 3.6 });
     expect(JSON.stringify(electricity)).not.toMatch(/[€$]/);

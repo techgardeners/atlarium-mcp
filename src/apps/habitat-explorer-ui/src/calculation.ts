@@ -344,13 +344,17 @@ function normalizeUnitConversions(data: DataRecord): CalculationPresentation {
 
 function normalizeEquipmentRequirements(data: DataRecord): CalculationPresentation {
   const heater = asRecord(data.heater);
+  const heaterNotice = heater.status === "outside_heater_guide" || heater.status === "missing_inputs"
+    ? metric("Heater", heater.status) : undefined;
   const electricity = asRecord(data.electricity);
   const lighting = asRecord(data.lighting);
 
   const normalizedSections = sections([
     metricSection("heater", "Heater", [
       metric("Recommended power", heater.recommendedWatts, "W"),
-      metric("Minimum power", heater.minimumWatts, "W"),
+      heaterNotice,
+      metric("Estimated power", heater.minimumWatts, "W"),
+      metric("Number of heaters", heater.heaterCount),
       metric("Temperature difference", heater.deltaC, "°C"),
       metric("Sizing factor", heater.factor),
     ]),
@@ -370,7 +374,7 @@ function normalizeEquipmentRequirements(data: DataRecord): CalculationPresentati
   const hero =
     metric("Recommended heater power", heater.recommendedWatts, "W") ??
     metric("Daily consumption", electricity.kwhDay, "kWh/day") ??
-    metric("Lumens per liter", lighting.lumensPerLiter, "lm/L");
+    metric("Lumens per liter", lighting.lumensPerLiter, "lm/L") ?? heaterNotice;
 
   if (!hero || !normalizedSections.length) {
     return emptyPresentation("Equipment requirements", "equipment");

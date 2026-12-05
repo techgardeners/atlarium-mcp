@@ -946,7 +946,12 @@ Output: converted values for supported units.
 
 ### `calculate_equipment_requirements`
 
-Purpose: calculate advisory heater, lighting and electricity requirements.
+This tool estimates heater, lighting and electricity requirements. Atlarium uses the
+[Aqueon Heater Guide](https://www.aqueon.com/ultimate-fishkeeping-guide) for 5–210 US gallons
+and a rise up to 15 °F. Insulation changes how Atlarium interpolates or rounds the guide values.
+`minimumWatts` is the estimate before rounding to a commercial size. Divide the total
+`recommendedWatts` between `heaterCount` units. Missing inputs or an unsupported
+heating range yield null wattages. Check the model and room conditions.
 
 Prompt: "Estimate heater and lighting needs for a 120 L aquarium."
 

@@ -207,6 +207,10 @@ try {
       (!data?.glass_design?.isValid || data.glass_design.panels?.front?.effectiveSpanMm !== 600)) {
       throw new Error("Missing or incorrect center-braced glass panel estimate");
     }
+    if (name === "calculate_equipment_requirements" &&
+      (data?.heater?.recommendedWatts !== 150 || data.heater.minimumWatts !== 108 || data.heater.heaterCount !== 1)) {
+      throw new Error("Incorrect heater estimate for 100 L and a 6 °C rise");
+    }
     if (["calculate_water_chemistry", "convert_units", "calculate_equipment_requirements"].includes(name)) {
       for (const group of Object.keys(args)) {
         if (data?.[group] == null) throw new Error(`${name} is missing ${group}`);
