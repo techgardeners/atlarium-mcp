@@ -189,14 +189,25 @@ export function sendFollowUp(prompt: string) {
 
 export async function openProductPage(url: string): Promise<boolean> {
   try {
+    // Only attribute a user-initiated click. Never copy arbitrary host names,
+    // tool arguments or conversation identifiers into the campaign.
+    const host = connection?.getHostVersion()?.name.toLowerCase();
+    const source = host?.includes("codex") ? "codex"
+      : host?.includes("chatgpt") || window.openai?.openExternal ? "chatgpt.com" : "mcp-apps";
+    const target = new URL(url);
+    target.search = new URLSearchParams({
+      utm_source: source,
+      utm_medium: "ai-assistant",
+      utm_campaign: "atlarium-product-card",
+    }).toString();
     // ChatGPT adds the private conversation URL by default. The editorial
     // product page has no return flow, so explicitly opt out when supported.
     if (window.openai?.openExternal) {
-      await window.openai.openExternal({ href: url, redirectUrl: false });
+      await window.openai.openExternal({ href: target.href, redirectUrl: false });
       return true;
     }
     if (connection?.getHostCapabilities()?.openLinks) {
-      return !(await connection.openLink({ url })).isError;
+      return !(await connection.openLink({ url: target.href })).isError;
     }
   } catch {
     // Do not bypass the host if it declines or cannot open the link.

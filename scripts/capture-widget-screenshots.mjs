@@ -565,7 +565,9 @@ try {
     }, "*");
   }, fixtures.fertilizerProfile);
   await hostPage.frameLocator("iframe").getByRole("button", { name: /Atlarium/ }).click({ timeout: 5000 });
-  await hostPage.waitForFunction(url => window.openedProduct === url, fixtures.fertilizerProfile.data.public_url, { timeout: 5000 });
+  const campaign = "&utm_medium=ai-assistant&utm_campaign=atlarium-product-card";
+  await hostPage.waitForFunction(url => window.openedProduct === url,
+    fixtures.fertilizerProfile.data.public_url + "?utm_source=mcp-apps" + campaign, { timeout: 5000 });
   await hostPage.close();
 
   for (const item of cases) {
@@ -798,7 +800,7 @@ try {
     }
     if (item.fixture === fixtures.productProfile) {
       await page.getByRole("button", { name: "View on Atlarium" }).click({ timeout: 5000 });
-      if (await page.evaluate(() => window.openai.openedProduct) !== item.fixture.data.public_url) {
+      if (await page.evaluate(() => window.openai.openedProduct) !== item.fixture.data.public_url + "?utm_source=chatgpt.com" + campaign) {
         throw new Error("Product link did not open the matching editorial page");
       }
     }

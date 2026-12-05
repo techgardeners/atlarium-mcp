@@ -143,7 +143,11 @@ workspace, auth, admin, journal, schedule or measurement data.
 
 Equipment and fertilizer profiles offer **View on Atlarium** when the public
 URL matches the exact product slug. The client opens the localized editorial
-page on request. The widget includes no affiliate links or checkout.
+page on request. The outbound click uses fixed campaign labels for analytics
+(`utm_medium=ai-assistant`, `utm_campaign=atlarium-product-card`, and a source
+of `chatgpt.com`, `codex` or `mcp-apps`). The public tool result retains its
+canonical URL. The widget sends no analytics beacon, requests no conversation
+redirect, and includes no affiliate links or checkout.
 
 Widget-only development screenshots and a short demo recording are checked in
 under `docs/assets/chatgpt-screenshots/` and `docs/assets/chatgpt-app-demo.mp4`.
