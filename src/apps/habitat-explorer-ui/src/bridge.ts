@@ -189,12 +189,14 @@ export function sendFollowUp(prompt: string) {
 
 export async function openProductPage(url: string): Promise<boolean> {
   try {
+    // ChatGPT adds the private conversation URL by default. The editorial
+    // product page has no return flow, so explicitly opt out when supported.
+    if (window.openai?.openExternal) {
+      await window.openai.openExternal({ href: url, redirectUrl: false });
+      return true;
+    }
     if (connection?.getHostCapabilities()?.openLinks) {
       return !(await connection.openLink({ url })).isError;
-    }
-    if (window.openai?.openExternal) {
-      await window.openai.openExternal({ href: url });
-      return true;
     }
   } catch {
     // Do not bypass the host if it declines or cannot open the link.

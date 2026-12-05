@@ -22,7 +22,7 @@ type OpenAiHost = {
   safeArea?: OpenAiSafeArea;
   locale?: string;
   widgetState?: Record<string, unknown>;
-  openExternal?: (options: { href: string }) => Promise<void> | void;
+  openExternal?: (options: { href: string; redirectUrl: false }) => Promise<void> | void;
   callTool?: (name: string, args: Record<string, unknown>) => Promise<unknown>;
   sendFollowUpMessage?: (options: {
     prompt: string;

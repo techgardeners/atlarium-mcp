@@ -584,7 +584,7 @@ try {
           setWidgetState(nextState) { host.widgetState = nextState; },
           async callTool() { return undefined; },
           async sendFollowUpMessage() {},
-          openExternal({ href }) { host.openedProduct = href; },
+          openExternal({ href, redirectUrl }) { if (redirectUrl === false) host.openedProduct = href; },
           async requestDisplayMode({ mode }) {
             host.displayMode = mode;
             window.dispatchEvent(new CustomEvent("openai:set_globals", { detail: { globals: { displayMode: mode } } }));
