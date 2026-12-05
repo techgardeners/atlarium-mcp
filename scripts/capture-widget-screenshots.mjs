@@ -532,6 +532,31 @@ const url = `http://127.0.0.1:${address.port}`;
 
 const browser = await chromium.launch({ headless: true });
 try {
+  // A standard host sends tool data only after the iframe finishes initialization.
+  const hostPage = await browser.newPage();
+  await hostPage.evaluate(({ url, fixture }) => {
+    const frame = document.createElement("iframe");
+    frame.sandbox = "allow-scripts";
+    window.addEventListener("message", ({ data, source }) => {
+      if (source !== frame.contentWindow || data?.jsonrpc !== "2.0") return;
+      if (data.method === "ui/initialize") {
+        source.postMessage({ jsonrpc: "2.0", id: data.id, result: {
+          protocolVersion: data.params.protocolVersion, hostInfo: { name: "test", version: "1" },
+          hostCapabilities: {}, hostContext: { locale: "it-IT", theme: "dark" },
+        } }, "*");
+      } else if (data.method === "ui/notifications/initialized") {
+        source.postMessage({ jsonrpc: "2.0", method: "ui/notifications/tool-result",
+          params: { structuredContent: fixture, content: [] },
+        }, "*");
+      }
+    });
+    frame.src = url;
+    document.body.append(frame);
+  }, { url, fixture: fixtures.tankWeight });
+  await hostPage.frameLocator("iframe").getByText("Peso totale", { exact: true }).first()
+    .waitFor({ timeout: 5000 });
+  await hostPage.close();
+
   for (const item of cases) {
     const context = await browser.newContext({ viewport: item.viewport, colorScheme: item.theme });
     await context.addInitScript(

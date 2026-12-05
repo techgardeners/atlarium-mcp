@@ -15,6 +15,7 @@ import {
 } from "./calculation";
 import {
   callTool,
+  canCallTool,
   goBack,
   canRequestDisplayMode,
   persistWidgetState,
@@ -283,7 +284,7 @@ function CollectionView({ payload, language }: ViewProps) {
                   return <p key={key + i}>{key === "warnings" ? "⚠ " : "· "}{localizeCompatibilityText(label, language)} {String(reason.value ?? "")}</p>;
                 }) : [];
               })}
-              {itemDetailTool && slug && window.openai?.callTool ? (
+              {itemDetailTool && slug && canCallTool() ? (
                 <Button
                   color="secondary"
                   variant="outline"
@@ -343,7 +344,7 @@ function ProfileView({ payload, language, fullscreen }: ViewProps) {
           </div>
         ) : null}
         <div className="action-row">
-          {canGetWater && window.openai?.callTool ? (
+          {canGetWater && canCallTool() ? (
             <Button
               color="primary"
               size="lg"
@@ -1043,7 +1044,7 @@ function ResultView(props: ViewProps) {
           <summary>{explorerLabel("facets", key, language)}</summary>
           {options.map(asRecord).map(option => {
             const value = String(option.value ?? option.slug);
-            return <button key={value} disabled={!window.openai?.callTool} type="button" onClick={() => void callTool("search_atlas", {
+            return <button key={value} disabled={!canCallTool()} type="button" onClick={() => void callTool("search_atlas", {
               type: data.type, language: data.language_used ?? language, filters: { [key]: value },
             })}>{String(option.label ?? option.name ?? value)}</button>;
           })}

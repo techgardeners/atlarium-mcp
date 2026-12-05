@@ -1,3 +1,5 @@
+import { App as McpApp } from "@modelcontextprotocol/ext-apps";
+import { version } from "../../../../package.json";
 import { useEffect, useMemo, useState } from "react";
 
 import { extractPayload, type ToolPayload } from "./data";
@@ -27,6 +29,7 @@ function readHostSnapshot(override?: Partial<OpenAiHost>): HostSnapshot {
 }
 
 let requestSequence = 0;
+let connection: McpApp | undefined;
 
 export function useOpenAiHost() {
   const [snapshot, setSnapshot] = useState<HostSnapshot>(() => readHostSnapshot());
@@ -51,28 +54,55 @@ export function useOpenAiHost() {
         return { ...current, payload, history: history.slice(-6) };
       });
     };
-    const onMessage = (event: MessageEvent) => {
-      if (event.source && event.source !== window.parent) return;
-      const message = event.data as Record<string, unknown> | undefined;
-      if (!message || typeof message !== "object") return;
-      if (message.jsonrpc && message.jsonrpc !== "2.0") return;
-      const result = message.method === "ui/notifications/tool-result" ? message.params : message.result;
-      const payload = extractPayload(result);
-      if (payload && (message.method === "ui/notifications/tool-result" || payload.tool !== "unknown" || payload.isError)) {
+    // A standard MCP Apps host waits for ui/notifications/initialized
+    // before delivering the result. Install handlers before connecting.
+    let disposed = false;
+    const app = window.parent === window ? undefined :
+      new McpApp({ name: "Atlarium Habitat Explorer", version }, {}, { autoResize: !window.openai?.notifyIntrinsicHeight });
+    if (app) {
+      const syncContext = () => {
+        const ctx = app.getHostContext();
+        if (disposed || !ctx) return;
+        setSnapshot(current => ({
+          ...current,
+          locale: ctx.locale ?? current.locale,
+          theme: ctx.theme ?? current.theme,
+          displayMode: ctx.displayMode ?? current.displayMode,
+        }));
+      };
+      app.onhostcontextchanged = syncContext;
+      app.ontoolresult = result => {
+        const payload = extractPayload(result);
+        if (!payload || disposed) return;
         requestSequence++;
         setSnapshot(current => ({ ...current, payload, history: [] }));
-      }
-    };
+      };
+      // React development StrictMode may immediately tear down the first mount.
+      queueMicrotask(() => {
+        if (disposed) return;
+        void app.connect().then(() => {
+          if (disposed) return;
+          connection = app;
+          syncContext();
+        }).catch(() => {
+          // Legacy hosts can still supply window.openai without an MCP handshake.
+          if (!disposed && !window.openai) {
+            setSnapshot(current => ({ ...current, payload: current.payload ?? { tool: "unknown", data: {}, isError: true } }));
+          }
+        });
+      });
+    }
 
     window.addEventListener("atlarium:navigate", onNavigate);
     window.addEventListener("openai:set_globals", onGlobals, { passive: true });
-    window.addEventListener("message", onMessage, { passive: true });
-    const retry = window.setTimeout(() => setSnapshot(current => current.payload ? current : readHostSnapshot()), 120);
+    const retry = window.setTimeout(() => setSnapshot(current => (current.payload || connection) ? current : readHostSnapshot()), 120);
     return () => {
       window.clearTimeout(retry);
       window.removeEventListener("atlarium:navigate", onNavigate);
       window.removeEventListener("openai:set_globals", onGlobals);
-      window.removeEventListener("message", onMessage);
+      disposed = true;
+      if (connection === app) connection = undefined;
+      void app?.close();
     };
   }, []);
 
@@ -109,12 +139,18 @@ export function useOpenAiHost() {
   return useMemo(() => snapshot, [snapshot]);
 }
 
+export function canCallTool() {
+  return Boolean(window.openai?.callTool || connection?.getHostCapabilities()?.serverTools);
+}
+
 export async function callTool(name: string, args: Record<string, unknown>) {
-  if (typeof window.openai?.callTool !== "function") return undefined;
+  if (!canCallTool()) return;
   const sequence = ++requestSequence;
   let payload: ToolPayload | undefined;
   try {
-    payload = extractPayload(await window.openai.callTool(name, args));
+    payload = extractPayload(await (window.openai?.callTool
+      ? window.openai.callTool(name, args)
+      : connection?.callServerTool({ name, arguments: args })));
   } catch {
     payload = { tool: name, data: {}, isError: true };
   }
