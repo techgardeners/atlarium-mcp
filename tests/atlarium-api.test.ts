@@ -271,6 +271,19 @@ describe("Atlarium API client", () => {
     } satisfies Partial<ToolExecutionError>);
   });
 
+  it("classifies timeouts while streaming the response body", async () => {
+    const body = new ReadableStream({
+      start(controller) {
+        controller.error(new DOMException("private details", "TimeoutError"));
+      },
+    });
+    fetchMock.mockResolvedValueOnce(new Response(body));
+    const api = new AtlariumApiClient(config, fetchMock);
+    await expect(api.searchGuides({ query: "algae" })).rejects.toMatchObject({
+      code: "atlarium_api_timeout", status: 504,
+    });
+  });
+
   it("rejects invalid successful JSON responses", async () => {
     fetchMock.mockResolvedValueOnce(
       new Response("not json", {

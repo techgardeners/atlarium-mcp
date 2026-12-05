@@ -171,24 +171,6 @@ Use this file for manual form submissions that require login, OAuth, owner
 verification or a final maintainer click. Do not add a badge until a public
 listing is visible.
 
-## Smithery
-
-Listing URL: https://smithery.ai/servers/ilgrafico79/atlarium-habitat-database
-Status: published / visible
-
-Name: ${name}
-Repository: ${repository}
-Remote endpoint: ${endpoint}
-Transport: Streamable HTTP
-Authentication: none
-Server card: ${serverCard}
-Docs: ${docs}
-Description: ${shortDescription}
-${surfaceStatement}
-Safety: ${safetyStatement}
-Quality and verification status must be read from the live Smithery listing;
-do not copy a static score into public submission payloads.
-
 ## Glama
 
 Connector URL: https://glama.ai/mcp/connectors/${registryName}
@@ -477,7 +459,6 @@ export const mcpPublicDirectories = ${JSON.stringify(publicDirectories, null, 2)
 
 function openPages() {
   const pages = [
-    "https://smithery.ai/new",
     "https://glama.ai/mcp/servers",
     "https://www.pulsemcp.com/submit",
     "https://mcp.so/submit",
@@ -545,12 +526,12 @@ Options:
   --check          Check public URLs and Official MCP Registry presence.
   --payload        Generate reusable submission payload files.
   --sync-page PATH Generate Aquarium's accepted-listing data from the registry.
-  --open           Open Smithery, Glama, PulseMCP and MCP.so submission pages.
+  --open           Open Glama, PulseMCP and MCP.so submission pages.
   --submit-mcp-so  Submit to MCP.so through chatmcp/mcpso#1 using gh.
   --yes            Required with --submit-mcp-so because it posts publicly.
 
 Notes:
-  Smithery and Glama require maintainer OAuth/claim in their web UI.
+  Glama requires maintainer OAuth/claim in their web UI.
   PulseMCP ingests the Official MCP Registry; use the generated email only if
   the server is not listed after their weekly processing window.
 `);

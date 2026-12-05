@@ -349,6 +349,7 @@ export class AtlariumApiClient {
 
   private async request(url: URL, init?: RequestInit) {
     let response: Response;
+    let text: string;
     try {
       response = await this.fetchImpl(url, {
         ...init,
@@ -359,7 +360,9 @@ export class AtlariumApiClient {
           ...(init?.headers ?? {}),
         },
       });
+      text = await readResponseText(response, this.config.ATLARIUM_API_RESPONSE_MAX_BYTES);
     } catch (error) {
+      if (error instanceof ToolExecutionError) throw error;
       if (isTimeoutError(error)) {
         throw new ToolExecutionError(
           "atlarium_api_timeout",
@@ -374,11 +377,6 @@ export class AtlariumApiClient {
         502,
       );
     }
-
-    const text = await readResponseText(
-      response,
-      this.config.ATLARIUM_API_RESPONSE_MAX_BYTES,
-    );
 
     if (!response.ok) {
       if (response.status >= 500) {
@@ -533,6 +531,7 @@ function normalizeSearchText(value: string) {
 async function readResponseText(response: Response, maxBytes: number) {
   const contentLength = response.headers.get("content-length");
   if (contentLength && Number(contentLength) > maxBytes) {
+    await response.body?.cancel();
     throw new ToolExecutionError(
       "atlarium_response_too_large",
       "Atlarium public API response is too large.",
@@ -566,6 +565,7 @@ async function readResponseText(response: Response, maxBytes: number) {
 
       bytes += value.byteLength;
       if (bytes > maxBytes) {
+        await reader.cancel();
         throw new ToolExecutionError(
           "atlarium_response_too_large",
           "Atlarium public API response is too large.",

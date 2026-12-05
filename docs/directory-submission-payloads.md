@@ -120,44 +120,7 @@ onboarding path.
 
 ## Smithery
 
-Submission URL:
-
-```text
-https://smithery.ai/new
-```
-
-Manual blocker:
-
-```text
-Published and visible at `ilgrafico79/atlarium-habitat-database`. Production
-exposes version 2.0.3 with 39 tools, 9 prompts and 4 widget resources. Complete a
-signed-in metadata refresh after runtime changes; do not publish a static score
-or purchase paid verification.
-```
-
-Payload:
-
-```text
-Name: Atlarium Habitat Database MCP
-Repository: https://github.com/techgardeners/atlarium-mcp
-Remote endpoint: https://mcp.atlarium.bio/mcp
-Transport: Streamable HTTP
-Authentication: none
-Server card: https://mcp.atlarium.bio/.well-known/mcp/server-card.json
-Docs: https://atlarium.bio/mcp
-Description: Structured habitat data and advisory tools for aquariums, marine tanks, terrariums and paludariums.
-Surface: 39 public read-only tools for catalog data, diagnostics, products, fertilization, calculators, compatibility and habitat planning.
-Safety: Public read-only tools only; no user, workspace, admin, auth or write APIs.
-```
-
-Verification after submission:
-
-```bash
-npx -y smithery mcp search "Atlarium Habitat Database MCP"
-```
-
-If `https://smithery.ai/new` fails after sign-in, navigate from Smithery's
-Publish flow and enter the public HTTPS endpoint manually.
+Smithery retired its proxy and CLI on October 31, 2026. Connect directly to https://mcp.atlarium.bio/mcp. [Service update](https://www.smithery.ai/future)
 
 ## Glama
 

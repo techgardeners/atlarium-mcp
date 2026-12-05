@@ -12,6 +12,7 @@ const ALLOWED_ERROR_CODES = new Set([
   "invalid_slug",
   "validation_error",
   "internal_error",
+  "upstream_timeout",
 ]);
 const FORBIDDEN_CLIENT_FIELDS = new Set([
   "args",

@@ -269,7 +269,7 @@ Source: https://github.com/techgardeners/atlarium-mcp
 The server is read-only, requires no auth and exposes only public data. Compatibility and tank suggestions are advisory.
 ```
 
-### Glama / Smithery follow-up post
+### Glama follow-up post
 
 ```text
 Atlarium Habitat Database MCP is available as a public remote MCP endpoint:
@@ -283,7 +283,7 @@ It exposes 39 read-only tools for public habitat data and advisory public
 functions. It does not expose private Atlarium accounts, workspaces, admin APIs
 or write operations.
 
-Glama ownership is verified and the Smithery listing is published and visible.
+Glama ownership is verified.
 We will add directory badges only after each badge/link policy is approved.
 ```
 

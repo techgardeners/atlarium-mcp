@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import express, { type ErrorRequestHandler } from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
-import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js";
+import { hostHeaderValidation } from "@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 
 import type { RuntimeConfig } from "./config.js";
@@ -41,10 +41,16 @@ export type HttpAppDependencies = {
 export function createHttpApp(
   config: RuntimeConfig,
   dependencies: HttpAppDependencies = {},
-) {
-  const app = createMcpExpressApp({
-    host: config.host,
-    allowedHosts: config.allowedHosts,
+): express.Express {
+  const app = express();
+  app.use(hostHeaderValidation(config.allowedHosts));
+  app.use("/mcp", (req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin !== undefined && !allowedOrigin(origin, config)) {
+      res.status(403).json({ error: "invalid_origin" });
+      return;
+    }
+    next();
   });
 
   app.disable("x-powered-by");
@@ -111,7 +117,7 @@ export function createHttpApp(
       req.headers["x-atlarium-probe"],
       PUBLIC_TOOL_NAMES,
     );
-    const validationErrorCode = requestValidationErrorCode(req.body);
+    let protocolError: OperationalErrorCode | undefined;
     const mcpServer =
       dependencies.createMcpServer?.(config) ?? createAtlariumMcpServer(config);
     const transport =
@@ -120,6 +126,16 @@ export function createHttpApp(
         sessionIdGenerator: undefined,
       });
     const cleanup = createCleanup(mcpServer, transport);
+    const send = transport.send;
+    transport.send = (message, options) => {
+      if ("error" in message) {
+        protocolError = message.error.code === -32603 ? "internal_error" : "validation_error";
+      } else if ("result" in message && message.result.isError) {
+        // Executed tool failures have their own event. Record SDK rejections here.
+        protocolError = requestValidationErrorCode(req.body);
+      }
+      return send.call(transport, message, options);
+    };
 
     res.once("finish", () => {
       void cleanup();
@@ -132,7 +148,10 @@ export function createHttpApp(
       try {
         await mcpServer.connect(transport);
         await transport.handleRequest(req, res, req.body);
+        const validationErrorCode = res.statusCode >= 500 ? "internal_error"
+          : res.statusCode >= 400 ? "validation_error" : protocolError;
         log(validationErrorCode ? "warn" : "info", "mcp_request", {
+          status: res.statusCode,
           ...requestContext,
           duration_ms: Date.now() - startedAt,
           result: validationErrorCode ? "error" : "ok",
@@ -183,6 +202,17 @@ export function createHttpApp(
   return app;
 }
 
+function allowedOrigin(origin: string, config: RuntimeConfig) {
+  try {
+    const url = new URL(origin);
+    return url.origin === origin && config.allowedHosts.includes(url.hostname) &&
+      (url.protocol === "https:" || (url.protocol === "http:" && config.NODE_ENV !== "production")) &&
+      (config.NODE_ENV !== "production" || url.port === config.publicBaseUrl.port);
+  } catch {
+    return false;
+  }
+}
+
 function requestValidationErrorCode(
   body: unknown,
 ): OperationalErrorCode | undefined {
@@ -206,7 +236,7 @@ function requestValidationErrorCode(
       ? PUBLIC_TOOL_SCHEMAS.get(params.name)
       : undefined;
   if (!schema) {
-    return undefined;
+    return "validation_error";
   }
 
   const parsed = schema.safeParse(params?.arguments ?? {});
@@ -281,7 +311,7 @@ const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   const status = httpStatus(error);
   log(status >= 500 ? "error" : "warn", "http_error", {
     method: req.method,
-    path: req.path,
+    path: req.route?.path ?? "unknown",
     status,
     error_code: status >= 500 ? "internal_error" : "validation_error",
   });
@@ -299,6 +329,11 @@ const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
       error: "invalid_json",
       message: "Invalid JSON request body.",
     });
+    return;
+  }
+
+  if (status < 500) {
+    res.status(status).json({ error: "invalid_request", message: "Invalid request." });
     return;
   }
 

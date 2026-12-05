@@ -343,20 +343,7 @@ describe("HTTP app", () => {
 
   it("classifies SDK-level slug validation without logging client input", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const app = createHttpApp(testConfig(), {
-      createMcpServer: () =>
-        ({
-          close: vi.fn().mockResolvedValue(undefined),
-          connect: vi.fn().mockResolvedValue(undefined),
-        }) as never,
-      createTransport: () =>
-        ({
-          close: vi.fn().mockResolvedValue(undefined),
-          handleRequest: vi.fn(async (_req, res) => {
-            res.status(200).json({ ok: true });
-          }),
-        }) as never,
-    });
+    const app = createHttpApp(testConfig());
 
     try {
       await withServer(app, async (baseUrl) => {
@@ -372,7 +359,8 @@ describe("HTTP app", () => {
           }),
           headers: {
             "content-type": "application/json",
-            "x-atlarium-probe": "log-validation",
+            "x-atlarium-probe": "PRIVATE",
+            accept: "application/json, text/event-stream",
           },
           method: "POST",
         });
@@ -385,7 +373,40 @@ describe("HTTP app", () => {
       expect(logLines).toContain('"result":"error"');
       expect(logLines).toContain('"error_code":"invalid_slug"');
       expect(logLines).not.toContain("CLIENT/FRAGMENT");
+      expect(logLines).not.toContain("PRIVATE");
       expect(logLines).not.toContain('"arguments"');
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("enforces the advertised calculator fields and logs transport failures without raw input", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      await withServer(createHttpApp(testConfig()), async (baseUrl) => {
+        const headers = {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+        };
+        const body = JSON.stringify({
+          jsonrpc: "2.0", id: 1, method: "tools/call",
+          params: { name: "calculate_equipment_requirements", arguments: { PRIVATE: 90 } },
+        });
+        const post = (extra: Record<string, string>, payload = body) =>
+          fetch(`${baseUrl}/mcp`, { method: "POST", headers: { ...headers, ...extra }, body: payload });
+
+        expect((await post({ origin: "https://evil.test" })).status).toBe(403);
+        expect((await post({ "content-encoding": "unknown" })).status).toBe(415);
+        expect((await post({ accept: "application/json" })).status).toBe(406);
+        const response = await post({ origin: "https://mcp.atlarium.bio" });
+        expect(await response.text()).toContain('"isError":true');
+        expect((await post({}, body.padEnd(128 * 1024))).status).toBe(200);
+        expect((await post({}, body.padEnd(128 * 1024 + 1))).status).toBe(413);
+      });
+      const lines = warn.mock.calls.flat().join("\n");
+      expect(lines).toContain('"status":406');
+      expect(lines).toContain('"error_code":"validation_error"');
+      expect(lines).not.toContain("PRIVATE");
     } finally {
       warn.mockRestore();
     }

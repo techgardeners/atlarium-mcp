@@ -36,10 +36,7 @@ Last updated: 2026-08-18
   claim file with maintainer email `info@techgardeners.com`.
 - Glama ownership is verified; the Admin and Analytics surfaces are available,
   the listing is healthy, and the public description uses the canonical V2 copy.
-- Smithery is published and visible at
-  `https://smithery.ai/servers/ilgrafico79/atlarium-habitat-database`.
-  Production exposes version `2.0.3`, 39 tools, 9 prompts and 4 widget resources;
-  do not publish a static third-party score.
+- Smithery retired its proxy and CLI on October 31, 2026. Connect directly to https://mcp.atlarium.bio/mcp. [Service update](https://www.smithery.ai/future)
 - PulseMCP lists Atlarium Habitat Database publicly at
   `https://www.pulsemcp.com/servers/techgardeners-atlarium-habitat-database`.
 - GitHub Actions monitors are active for public MCP health/server-card/tools-list
@@ -73,8 +70,6 @@ Last updated: 2026-08-18
 
 Remaining publication prerequisites:
 
-- Smithery is visible and operational; complete signed-in metadata refresh
-  without purchasing paid verification or publishing a static score.
 - MCP.so is publicly visible at
   `https://chat.mcp.so/server/atlarium-habitat-database-mcp/techgardeners`.
 - Corrected ChatGPT App `2.0.3` attempt 3 is in OpenAI review. Provide a
@@ -374,7 +369,6 @@ separate from pending and blocked operations.
 | --- | --- | --- |
 | Official MCP Registry | Published / active / latest `2.0.3` | https://registry.modelcontextprotocol.io/v0.1/servers?search=bio.atlarium%2Fhabitat-database |
 | GitHub | Published | https://github.com/techgardeners/atlarium-mcp |
-| Smithery | Published; ownership/refresh requested | https://smithery.ai/servers/ilgrafico79/atlarium-habitat-database |
 | Glama | Ownership verified | https://glama.ai/mcp/connectors/bio.atlarium/habitat-database |
 | MCP.so | Listed; ownership verified; `2.0.3` persistence fix requested | https://mcp.so/servers/atlarium-mcp |
 | PulseMCP | Listed | https://www.pulsemcp.com/servers/techgardeners-atlarium-habitat-database |

@@ -7,6 +7,12 @@ export type McpRequestContext = {
 };
 
 const requestContext = new AsyncLocalStorage<McpRequestContext>();
+const probes = new Set(["public-monitor", "public-validator", "chatgpt-submission-validator"]);
+const methods = new Set([
+  "initialize", "notifications/initialized", "notifications/cancelled", "ping",
+  "tools/list", "tools/call", "prompts/list", "prompts/get", "resources/list",
+  "resources/templates/list", "resources/read", "logging/setLevel", "completion/complete",
+]);
 const SAFE_TOKEN = /^[a-zA-Z0-9._/-]{1,80}$/;
 
 export function createMcpRequestContext(
@@ -22,8 +28,8 @@ export function createMcpRequestContext(
   const probe = safeToken(probeValue);
 
   return {
-    ...(probe ? { probe } : {}),
-    ...(rpcMethod ? { rpc_method: rpcMethod } : {}),
+    ...(probe && probes.has(probe) ? { probe } : {}),
+    ...(rpcMethod ? { rpc_method: methods.has(rpcMethod) ? rpcMethod : "other" } : {}),
     ...(requestedTool && publicTools.has(requestedTool) ? { tool: requestedTool } : {}),
   };
 }

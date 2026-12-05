@@ -380,7 +380,9 @@ export const fertilizationMeasurementSchema = z
       .describe("Measured numeric value; omit or use null when unknown."),
     measured_at: z
       .string()
-      .datetime()
+      // Preserve the public UTC format, including minute precision.
+      .regex(new RegExp(`${z.regexes.date.source.slice(0, -1)}T(?:${z.regexes.time({}).source.slice(1, -1)}(?:Z))$`))
+      .meta({ format: "date-time" })
       .nullable()
       .optional()
       .describe("Optional ISO datetime for when the measurement was taken."),

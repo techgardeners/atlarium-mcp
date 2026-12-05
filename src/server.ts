@@ -62,7 +62,8 @@ export function createAtlariumMcpServer(
       {
         title: tool.title,
         description: tool.description,
-        inputSchema: tool.schema.shape,
+        // Enforce the full strict schema while retaining the published tools/list descriptor.
+        inputSchema: tool.schema.meta({ additionalProperties: undefined }),
         outputSchema: tool.outputSchema,
         annotations: {
           readOnlyHint: true,

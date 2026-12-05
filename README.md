@@ -927,8 +927,8 @@ Output: advisory equipment estimates and electricity usage/cost summary.
 | --- | --- |
 | Official MCP Registry | Published as `bio.atlarium/habitat-database`; release `2.0.3` is active and latest. |
 | GitHub | Canonical public source repository. |
+| Smithery | Smithery retired its proxy and CLI on October 31, 2026. Connect directly to https://mcp.atlarium.bio/mcp. [Service update](https://www.smithery.ai/future) |
 | Glama | Ownership verified; listing healthy with 39 tools and canonical V2 description. |
-| Smithery | [Published listing](https://smithery.ai/servers/ilgrafico79/atlarium-habitat-database); production exposes version `2.0.3`, 39 tools and 9 prompts, while the directory refresh remains pending. |
 | MCP.so | [Listed publicly](https://chat.mcp.so/server/atlarium-habitat-database-mcp/techgardeners); the `2.0.2` refresh is awaiting directory processing. |
 | PulseMCP | Listed publicly; verify badge policy before adding a badge. |
 | mcpservers.org | Listed publicly at [`techgardeners/atlarium-mcp`](https://mcpservers.org/servers/techgardeners/atlarium-mcp); no badge added yet. |
