@@ -117,7 +117,7 @@ pnpm mcp:monitor:public
 | VS Code | Copy `examples/vscode/mcp.json`; VS Code uses `type: "http"` for remote MCP servers. |
 | Antigravity | Use `examples/antigravity/mcp.json` only in builds that support remote MCP servers. |
 | Generic Streamable HTTP | Use the JSON-RPC examples in `examples/generic-streamable-http`. |
-| ChatGPT Apps | The 2.1.0 submission metadata is prepared in `chatgpt-app-submission.json`. See the [ZIP and MCP update procedure](examples/chatgpt-apps/README.md) for the two publication paths. |
+| ChatGPT Apps | [Open Atlarium in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a35eab587e48191a040c53abb2cd287). The catalog shows the published plugin version. See the [ZIP and MCP update procedure](examples/chatgpt-apps/README.md) for the two publication paths. |
 
 These are compatibility notes, not vendor endorsements. Do not make vendor or
 directory support claims for ChatGPT, Claude, Cursor, Windsurf, VS Code,
@@ -144,9 +144,8 @@ workspace, auth, admin, journal, schedule or measurement data.
 Widget-only development screenshots and a short demo recording are checked in
 under `docs/assets/chatgpt-screenshots/` and `docs/assets/chatgpt-app-demo.mp4`.
 Real host-level web and responsive 390x844 captures are stored under
-`docs/assets/chatgpt-screenshots/real-host/`; native iOS/Android recording is
-still required for the final review package. The 2.1.0 server release includes updated
-local metadata. Hosted tools are checked independently of the listing package.
+`docs/assets/chatgpt-screenshots/real-host/`. These captures cover the web client.
+The 2.1.0 widget supports MCP Apps initialization and the ChatGPT bridge. Hosted tools are checked independently of the listing package.
 
 ## Tool Surface
 

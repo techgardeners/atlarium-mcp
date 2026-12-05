@@ -6,6 +6,9 @@
   "release": {
     "version": "2.0.3",
     "candidateVersion": "2.1.0",
+    "serverVersion": "2.1.0",
+    "serverVerifiedAt": "2026-12-05T07:56:46Z",
+    "chatgptUrl": "https://chatgpt.com/plugins/plugin_asdk_app_6a35eab587e48191a040c53abb2cd287",
     "endpoint": "https://mcp.atlarium.bio/mcp",
     "repository": "https://github.com/techgardeners/atlarium-mcp",
     "widgetUri": "ui://widget/habitat-explorer.v4.html",
@@ -90,7 +93,7 @@
       "listingUrl": "https://glama.ai/mcp/connectors/bio.atlarium/habitat-database",
       "submissionUrl": "https://glama.ai/mcp/connectors",
       "publicPage": true,
-      "publicNote": "Ownership verified; the connector is healthy and exposes the 39-tool read-only endpoint.",
+      "publicNote": "Ownership verified; the connector is healthy and exposes the read-only endpoint.",
       "verifiedAt": "2026-08-16T14:46:00Z",
       "evidence": "Ownership verified; connector is healthy, Streamable HTTP, and exposes 39 tools."
     },
@@ -218,7 +221,7 @@
       "listingUrl": "https://mcpqueen.com/s/bio.atlarium%2Fhabitat-database",
       "submissionUrl": null,
       "publicPage": true,
-      "publicNote": "Registry probe verifies open protocol access and the 39-tool public surface.",
+      "publicNote": "Registry probe verifies open protocol access to the public server.",
       "verifiedAt": "2026-08-16T14:30:34.442Z",
       "evidence": "Automated registry probe reports open protocol access, 39 tools and a successful current grade."
     },
@@ -498,7 +501,7 @@
       "listingUrl": "https://mcpmarket.com/server/atlarium-habitat-database",
       "submissionUrl": "https://mcpmarket.com/submit",
       "publicPage": true,
-      "publicNote": "Public listing includes the canonical repository, 39 tools, Streamable HTTP, 9 prompts and no authentication.",
+      "publicNote": "Public listing includes the canonical repository and Streamable HTTP connection details.",
       "verifiedAt": "2026-08-16T20:52:52Z",
       "verificationStatuses": [200, 403, 429],
       "evidence": "The free-queue submission flow reported that Atlarium is already listed; the public page returns HTTP 200 with the canonical repository, 39 tools, Streamable HTTP, 9 prompts and no authentication. Automated checks may receive HTTP 403 or 429 from the provider's anti-bot and rate-limit edge."
@@ -511,7 +514,7 @@
       "listingUrl": "https://mcp-marketplace.io/server/bio-atlarium-habitat-database",
       "submissionUrl": "https://mcp-marketplace.io/submit",
       "publicPage": true,
-      "publicNote": "Official Registry-backed listing is publicly verified; its directory metadata currently reports release 2.0.1 and 39 tools.",
+      "publicNote": "This public listing draws metadata from the Official MCP Registry.",
       "verifiedAt": "2026-08-16T22:00:17Z",
       "evidence": "Canonical Official Registry-backed listing is publicly approved at 2.0.1: 39 tools, no authentication, 10/10 low-risk security result, successful probe and 100% reported 24-hour and 7-day uptime. The duplicate manual submission is superseded and does not block this listing.",
       "submission": {
@@ -538,30 +541,29 @@
     },
     {
       "id": "chatgpt_app",
-      "name": "ChatGPT App",
+      "name": "ChatGPT",
       "category": "agent_marketplace",
       "status": "in_review",
-      "listingUrl": null,
-      "submissionUrl": "https://platform.openai.com/apps-manage",
+      "listingUrl": "https://chatgpt.com/plugins/plugin_asdk_app_6a35eab587e48191a040c53abb2cd287",
+      "submissionUrl": "https://platform.openai.com/plugins",
       "publicPage": false,
-      "verifiedAt": "2026-08-29T19:42:39Z",
-      "evidence": "OpenAI Platform accepted the corrected Atlarium Habitat Database MCP version 2.0.3 submission on 2026-08-29 and shows status Review. Attempt 3 uses the taxonomy-stable pair Paracheirodon innesi and Betta splendens, explicitly requests the Atlarium compatibility checker, and passed all five production submission cases before upload. The imported package reported 5 positive cases, 3 negative cases and 39 tool justifications with 0 missing or mismatched entries. Existing version 1.0.0 remains Approved separately; approval is not claimed for 2.0.3 while review is open.",
+      "verifiedAt": "2026-12-05T07:56:46Z",
+      "evidence": "ChatGPT publicly lists 2.0.3. OpenAI shows 47 published tools and metadata package 2.1.0 in review. The submission time is approximate. Check the directory in a browser because its plain HTTP response can omit the listing.",
       "submission": {
-        "submittedAt": "2026-08-29T19:42:39Z",
-        "attempt": 3,
-        "evidenceUrl": "https://platform.openai.com/plugins",
+        "submittedAt": "2026-12-05T07:50:00Z",
+        "attempt": 1,
+        "evidenceUrl": "https://platform.openai.com/plugins/manage/plugin_asdk_app_6a35eab587e48191a040c53abb2cd287?version=pluginrel_a9e525a8cb4c81918072c2def86a72ea",
         "payload": {
-          "version": "2.0.3",
-          "releaseNotes": "Atlarium Habitat Explorer v4 for MCP 2.0.3: redesigned read-only ChatGPT UI with real species and product media, clearer editorial sections, responsive English, Italian and Spanish advisory views, 39 public tools, 9 prompts, compatible widget aliases, sanitized production logging and verified Official MCP Registry metadata.",
-          "tools": 39,
+          "version": "2.1.0",
+          "tools": 47,
           "prompts": 9,
-          "screenshots": 3,
-          "demo": "https://github.com/techgardeners/atlarium-mcp/blob/main/docs/assets/chatgpt-app-demo.mp4"
+          "positiveCases": 6,
+          "negativeCases": 3
         },
         "followUpAt": [
-          "2026-09-05T19:42:39Z",
-          "2026-09-12T19:42:39Z",
-          "2026-09-28T19:42:39Z"
+          "2026-12-12T07:50:00Z",
+          "2026-12-19T07:50:00Z",
+          "2027-01-04T07:50:00Z"
         ]
       }
     }

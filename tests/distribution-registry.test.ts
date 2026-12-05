@@ -8,6 +8,7 @@ type DistributionTarget = {
   id: string;
   status: string;
   evidence: string;
+  listingUrl?: string;
   publicPage?: boolean;
   publicNote?: string;
   verificationStatuses?: number[];
@@ -23,6 +24,7 @@ type DistributionTarget = {
 
 type DistributionRelease = {
   version: string;
+  chatgptUrl: string;
   candidateVersion?: string | null;
 };
 
@@ -84,32 +86,12 @@ describe("distribution registry", () => {
     expect(instructions).toContain("choose `No auth`");
   });
 
-  it("records the corrected ChatGPT resubmission without approval claims", () => {
-    const target = registry.targets.find(
-      (candidate) => candidate.id === "chatgpt_app",
-    );
-
-    expect(target).toMatchObject({
-      status: "in_review",
-      publicPage: false,
-    });
-    expect(target?.evidence).toMatch(/accepted.*submission.*Review/i);
-    expect(target?.evidence).toMatch(/Paracheirodon innesi/i);
-    expect(target?.evidence).toMatch(/Betta splendens/i);
-    expect(target?.evidence).toMatch(/5 positive cases, 3 negative cases/i);
-    expect(target?.evidence).toMatch(/39 tool justifications/i);
-    expect(target?.evidence).not.toMatch(
-      new RegExp(`${registry.release.version}[^.]*approved`, "i"),
-    );
-    expect(target?.submission).toMatchObject({
-      attempt: 3,
-      payload: {
-        version: registry.release.version,
-        tools: 39,
-        prompts: 9,
-        screenshots: 3,
-      },
-    });
+  it("keeps the ChatGPT listing separate from the Registry release and pending review", () => {
+    const target = registry.targets.find(({ id }) => id === "chatgpt_app");
+    expect(target?.listingUrl).toBe(registry.release.chatgptUrl);
+    expect(registry.release.chatgptUrl).toMatch(/^https:\/\/chatgpt\.com\/plugins\/plugin_asdk_app_[a-f0-9]+$/);
+    expect(target?.submission?.evidenceUrl).toContain("platform.openai.com/plugins/manage/");
+    if (target?.status === "in_review") expect(target.publicPage).toBe(false);
   });
 
   it("does not invent a GitHub MCP Registry submission path", () => {
