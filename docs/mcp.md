@@ -43,6 +43,13 @@ The server consumes the public read-only Atlarium data provider:
 
 ## Transport
 
+The deployed SDK negotiates protocol versions through 2025-11-25.
+A 2026-07-28 client may probe `server/discover` before retrying with
+`initialize`. If the server rejects this probe with HTTP 400, the warning
+records `unsupported_protocol`. Check subsequent initialization and tool
+results separately. Clients that require 2026-07-28 without fallback need
+an SDK upgrade and protocol qualification before they can connect.
+
 The server uses MCP Streamable HTTP via `@modelcontextprotocol/sdk`.
 
 ## ChatGPT App Widget

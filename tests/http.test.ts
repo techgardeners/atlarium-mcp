@@ -398,6 +398,10 @@ describe("HTTP app", () => {
         expect((await post({ origin: "https://evil.test" })).status).toBe(403);
         expect((await post({ "content-encoding": "unknown" })).status).toBe(415);
         expect((await post({ accept: "application/json" })).status).toBe(406);
+        for (const method of ["server/discover", "PRIVATE"]) {
+          expect((await post({ "mcp-protocol-version": "2026-07-28" },
+            JSON.stringify({ jsonrpc: "2.0", id: 2, method }))).status).toBe(400);
+        }
         const response = await post({ origin: "https://mcp.atlarium.bio" });
         expect(await response.text()).toContain('"isError":true');
         expect((await post({}, body.padEnd(128 * 1024))).status).toBe(200);
@@ -405,6 +409,9 @@ describe("HTTP app", () => {
       });
       const lines = warn.mock.calls.flat().join("\n");
       expect(lines).toContain('"status":406');
+      expect(lines).toContain('"rpc_method":"server/discover"');
+      expect(lines).toContain('"rpc_method":"other"');
+      expect(lines.match(/"error_code":"unsupported_protocol"/g)).toHaveLength(1);
       expect(lines).toContain('"error_code":"validation_error"');
       expect(lines).not.toContain("PRIVATE");
     } finally {

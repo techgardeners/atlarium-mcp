@@ -9,7 +9,7 @@ export type McpRequestContext = {
 const requestContext = new AsyncLocalStorage<McpRequestContext>();
 const probes = new Set(["public-monitor", "public-validator", "chatgpt-submission-validator"]);
 const methods = new Set([
-  "initialize", "notifications/initialized", "notifications/cancelled", "ping",
+  "server/discover", "initialize", "notifications/initialized", "notifications/cancelled", "ping",
   "tools/list", "tools/call", "prompts/list", "prompts/get", "resources/list",
   "resources/templates/list", "resources/read", "logging/setLevel", "completion/complete",
 ]);

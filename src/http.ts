@@ -6,6 +6,7 @@ import { hostHeaderValidation } from "@modelcontextprotocol/sdk/server/middlewar
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 
 import type { RuntimeConfig } from "./config.js";
+import { SUPPORTED_PROTOCOL_VERSIONS } from "@modelcontextprotocol/sdk/types.js";
 import { operationalErrorCode, type OperationalErrorCode } from "./errors.js";
 import { log } from "./logger.js";
 import {
@@ -148,7 +149,14 @@ export function createHttpApp(
       try {
         await mcpServer.connect(transport);
         await transport.handleRequest(req, res, req.body);
-        const validationErrorCode = res.statusCode >= 500 ? "internal_error"
+        // A newer client can probe discovery before retrying initialize.
+        // Preserve the failure and never log arbitrary request headers.
+        const discoveryRejected = res.statusCode === 400 &&
+          requestContext.rpc_method === "server/discover" &&
+          req.headers["mcp-protocol-version"] === "2026-07-28" &&
+          !SUPPORTED_PROTOCOL_VERSIONS.includes("2026-07-28");
+        const validationErrorCode = discoveryRejected ? "unsupported_protocol"
+          : res.statusCode >= 500 ? "internal_error"
           : res.statusCode >= 400 ? "validation_error" : protocolError;
         log(validationErrorCode ? "warn" : "info", "mcp_request", {
           status: res.statusCode,
