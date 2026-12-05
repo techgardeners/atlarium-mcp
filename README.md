@@ -117,7 +117,7 @@ pnpm mcp:monitor:public
 | VS Code | Copy `examples/vscode/mcp.json`; VS Code uses `type: "http"` for remote MCP servers. |
 | Antigravity | Use `examples/antigravity/mcp.json` only in builds that support remote MCP servers. |
 | Generic Streamable HTTP | Use the JSON-RPC examples in `examples/generic-streamable-http`. |
-| ChatGPT Apps | The 2.1.0 submission metadata is prepared in `chatgpt-app-submission.json`. Catalog clients keep their reviewed tool list until OpenAI accepts and publishes a new version. |
+| ChatGPT Apps | The 2.1.0 submission metadata is prepared in `chatgpt-app-submission.json`. See the [ZIP and MCP update procedure](examples/chatgpt-apps/README.md) for the two publication paths. |
 
 These are compatibility notes, not vendor endorsements. Do not make vendor or
 directory support claims for ChatGPT, Claude, Cursor, Windsurf, VS Code,
@@ -146,7 +146,7 @@ under `docs/assets/chatgpt-screenshots/` and `docs/assets/chatgpt-app-demo.mp4`.
 Real host-level web and responsive 390x844 captures are stored under
 `docs/assets/chatgpt-screenshots/real-host/`; native iOS/Android recording is
 still required for the final review package. The 2.1.0 server release includes updated
-local metadata. The new tools and parameters require a separate catalog review.
+local metadata. Hosted tools are checked independently of the listing package.
 
 ## Tool Surface
 

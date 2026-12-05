@@ -1,30 +1,38 @@
-# ChatGPT Apps Submission Notes
+# Pubblicare Atlarium su ChatGPT e Codex
 
-Last reviewed: 2026-08-29
+Procedura verificata il 5 dicembre 2026 nel [portale del plugin esistente](https://platform.openai.com/plugins/manage/plugin_asdk_app_6a35eab587e48191a040c53abb2cd287). Usare Chrome esterno e l’identità aziendale verificata Tech Gardeners SA.
 
-Connector URL:
+## Scegliere il percorso
 
-```text
-https://mcp.atlarium.bio/mcp
+| Modifica | Procedura | Evidenza richiesta |
+| --- | --- | --- |
+| Dati, logica o HTML compatibile allo stesso URI | Distribuire sul server e verificare anche l’interfaccia in un client | Risultato e risorsa leggibili, avvio del widget riuscito |
+| Strumenti o relativi parametri del server ospitato | Dopo il deploy aprire MCPs e scegliere Rescan. OpenAI prevede anche scansioni giornaliere | Controllare disponibilità e definizione live di ogni strumento |
+| Nome visibile, descrizioni, icone, prompt iniziali o skill del plugin | Creare uno ZIP completo della nuova versione e caricarlo sul plugin esistente | Attendere l’approvazione della versione, poi scegliere Publish plugin e verificare Published |
+
+Un aggiornamento trattenuto riguarda il singolo strumento. Il precedente schema pubblicato può rimanere attivo. Uno strumento nuovo trattenuto resta indisponibile. Le rimozioni possono diventare effettive alla scansione. Conservare le vecchie firme e gli alias del widget. In caso di errore verificare Live definition e Held update. Correggere e ripetere la scansione. Un ricorso sospende gli aggiornamenti automatici. Per modifiche ad autenticazione, URL o istruzioni condivise verificare i requisiti del portale prima di procedere.
+
+## Preparare e inviare lo ZIP
+
+1. Per un plugin migrato è possibile partire da Download release ZIP. Atlarium mantiene i sorgenti nel repository. Aggiornare versione, note, casi di prova e descrizioni. Conservare il nome tecnico del pacchetto, la connessione esistente e ogni componente che si vuole mantenere.
+2. Eseguire i comandi sotto. Lo ZIP Agent Plugins contiene `plugin.json`, `mcp.json` e `assets/icon.png`. Il manifesto include l’interfaccia, i casi di prova e le note in `extensions["com.openai"]`. Per i plugin in formato Codex i percorsi equivalenti sono `.codex-plugin/plugin.json` e `.mcp.json`. Le eventuali skill vanno incluse integralmente. Il codice del server Atlarium resta sul server remoto.
+3. In Metadata & Skills scegliere Create draft from ZIP. Per correggere la bozza caricare di nuovo il pacchetto con la stessa versione. Verificare che l’URL sia `https://mcp.atlarium.bio/mcp`, il dominio verificato e l’autenticazione assente. Controllare icona, categoria, disponibilità territoriale e accessibilità dei link pubblici senza login o challenge.
+4. Esaminare Findings, correggere i problemi nel sorgente e rigenerare lo ZIP. I casi di prova importati sono di sola lettura nel portale. Tenere credenziali, log e istruzioni riservate fuori dallo ZIP. Per plugin autenticati usare l’apposito modulo sicuro.
+5. Controllare le attestazioni e scegliere Submit for review. È ammessa una sola revisione attiva per plugin. Verificare lo stato nel portale e l’esito comunicato da OpenAI. Pubblicare la versione approvata e controllare separatamente lo stato della scheda e degli strumenti.
+
+```sh
+pnpm chatgpt:validate-submission
+pnpm mcp:validate:public
+unzip -t "$(python3 scripts/package-openai-plugin.py)"
 ```
 
-Use this as the ChatGPT Apps resubmission package record. Do not claim public
-ChatGPT availability until review is accepted.
+Per un timeout dell’interfaccia verificare separatamente `tools/call`, `resources/read` e la sequenza `ui/initialize` → `ui/notifications/initialized` → `ui/notifications/tool-result`. Il test del widget simula un host che consegna il risultato solo dopo la conferma. Il solo successo della chiamata non dimostra che la scheda si sia aperta.
 
-This package covers the implemented Habitat Explorer widget, submission
-metadata, tests, screenshots and safety notes. Public ChatGPT availability still
-depends on OpenAI review.
+Fonti ufficiali OpenAI · [Invio e aggiornamenti](https://developers.openai.com/plugins/deploy/submission) · [Requisiti dei plugin](https://developers.openai.com/plugins/plugin-guidelines) · [Interfaccia MCP Apps](https://developers.openai.com/plugins/build/chatgpt-ui)
 
-Current review status: existing App `1.0.0` approved; version `2.0.3` was
-resubmitted on 2026-08-29 after correcting a rejected test case. The corrected
-package uses taxonomy-stable compatibility species, passes production
-validation and is shown as `Review`. Domain verification, the
-39-tool endpoint rescan, submission JSON, icons, three compliant 706px
-ChatGPT-hosted screenshots and the corrected `2.0.3` release notes are included.
-The linked portrait demo is responsive-web evidence rather than native
-iOS/Android evidence; provide a native recording if the reviewer requests it. See
-`docs/chatgpt-review-remediation.md` for the remediation record and remaining
-review checklist.
+## Materiale storico di verifica del 29 agosto 2026
+
+I conteggi e gli stati nelle sezioni seguenti si riferiscono alla versione 2.0.3. Per il catalogo corrente usare il portale e il validatore.
 
 ## App Surface
 

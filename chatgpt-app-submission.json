@@ -2,7 +2,7 @@
   "$schema": "https://developers.openai.com/apps-sdk/schemas/chatgpt-app-submission.v1.json",
   "schema_version": 1,
   "app_info": {
-    "display_name": "Atlarium Habitat Database MCP",
+    "display_name": "Atlarium Habitat Database",
     "subtitle": "Plan habitat care",
     "description": "Atlarium helps users explore public habitat data for aquariums and related habitat systems in ChatGPT. It can search species, plants, products, guides, diagnostics, medicines and fertilization references, check compatibility and generate advisory tank and fertilization plans. It also estimates tank volume, weight, glass panel thickness and deflection, water chemistry, dosing and equipment needs. The app is read-only and does not expose Atlarium accounts, private workspaces, admin APIs or write operations. It also provides the curated species Atlas, brand profiles, biological issue references and five species practice modes.",
     "category": "EDUCATION"
