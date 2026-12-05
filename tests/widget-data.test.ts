@@ -8,12 +8,27 @@ import {
   imageFor,
   itemsFrom,
   productMetrics,
+  productPageFor,
   stringList,
   textSections,
   viewKind,
 } from "../src/apps/habitat-explorer-ui/src/data.js";
 
 describe("Habitat Explorer production payload normalization", () => {
+  it("links only to the same public Atlarium product without tracking or redirects", () => {
+    const slug = "equipment/filter/amtra/filpo-click-200";
+    const url = `https://atlarium.bio/it/guide/products/${slug}`;
+    expect(productPageFor({ slug, public_url: url })).toBe(url);
+    for (const public_url of [undefined, url + "?tag=x", url + "#buy", url + "0",
+      url.replace("atlarium.bio", "atlarium.bio.evil.test"), url.replace("https", "http"),
+      url.replace("amtra", "%2e%2e"), "https://www.amazon.com/"]) {
+      expect(productPageFor({ slug, public_url })).toBeUndefined();
+    }
+    const fertilizer = "https://atlarium.bio/en/guide/products/fertilizers/macro/seachem/nitrogen";
+    expect(productPageFor({ slug: "fertilizer/macro/seachem/nitrogen", public_url: fertilizer })).toBe(fertilizer);
+    expect(productPageFor({ public_url: url })).toBeUndefined();
+  });
+
   it("connects public catalog searches to the corresponding detail tools", () => {
     expect(detailToolFor("search_atlas")).toBe("get_atlas_profile");
     expect(detailToolFor("list_product_brands")).toBe("get_brand_profile");

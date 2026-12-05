@@ -18,6 +18,7 @@ import {
   canCallTool,
   goBack,
   canRequestDisplayMode,
+  openProductPage,
   persistWidgetState,
   requestDisplayMode,
   sendFollowUp,
@@ -39,6 +40,7 @@ import {
   itemsFrom,
   primaryMetrics,
   productMetrics,
+  productPageFor,
   scientificFor,
   stringList,
   summaryFor,
@@ -144,16 +146,19 @@ function ViewActions({
   fullscreen,
   followUp,
   followUpLabel,
+  productUrl,
   language,
 }: {
   allowExpand: boolean;
   fullscreen: boolean;
   followUp?: string;
   followUpLabel: string;
+  productUrl?: string;
   language: ViewProps["language"];
 }) {
   const copy = useCopy(language);
-  if ((!allowExpand || !canRequestDisplayMode()) && !followUp) return null;
+  const [failedUrl, setFailedUrl] = useState<string>();
+  if ((!allowExpand || !canRequestDisplayMode()) && !followUp && !productUrl) return null;
   return (
     <div className="action-row">
       {allowExpand && canRequestDisplayMode() ? (
@@ -165,6 +170,16 @@ function ViewActions({
           {fullscreen ? copy.collapse : copy.expand}
         </Button>
       ) : null}
+      {productUrl && (
+        <Button color="secondary" variant="outline" size="lg" onClick={async () => {
+          setFailedUrl(await openProductPage(productUrl) ? undefined : productUrl);
+        }}>
+          {copy.productPage}
+        </Button>
+      )}
+      {productUrl && failedUrl === productUrl && (
+        <p className="advisory" role="status">{copy.productPageError}</p>
+      )}
       {followUp ? (
         <Button color="secondary" variant="outline" size="lg" onClick={() => sendFollowUp(followUp)}>
           {followUpLabel}
@@ -373,6 +388,7 @@ function ProductProfileView({ payload, language, fullscreen }: ViewProps) {
   const copy = useCopy(language);
   const item = asRecord(itemsFrom(payload.data)[0] ?? payload.data);
   if (!Object.keys(item).length) return <StateView kind="empty" language={language} />;
+  const productUrl = productPageFor(item);
   const metrics = productMetrics(item, fullscreen ? 10 : 6);
   const summary = summaryFor(item);
   const hasMedia = Boolean(imageFor(item));
@@ -402,7 +418,8 @@ function ProductProfileView({ payload, language, fullscreen }: ViewProps) {
       <ViewActions
         allowExpand
         fullscreen={fullscreen}
-        followUp={copy.productFollowUp(titleFor(item))}
+        productUrl={productUrl}
+        followUp={productUrl ? undefined : copy.productFollowUp(titleFor(item))}
         followUpLabel={copy.askMore}
         language={language}
       />

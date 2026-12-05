@@ -186,3 +186,18 @@ export function sendFollowUp(prompt: string) {
   void window.openai.sendFollowUpMessage({ prompt, scrollToBottom: true });
   return true;
 }
+
+export async function openProductPage(url: string): Promise<boolean> {
+  try {
+    if (connection?.getHostCapabilities()?.openLinks) {
+      return !(await connection.openLink({ url })).isError;
+    }
+    if (window.openai?.openExternal) {
+      await window.openai.openExternal({ href: url });
+      return true;
+    }
+  } catch {
+    // Do not bypass the host if it declines or cannot open the link.
+  }
+  return false;
+}

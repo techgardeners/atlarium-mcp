@@ -1,13 +1,13 @@
 import { createServer } from "node:http";
 import { readFile, mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 import { once } from "node:events";
 
 import { chromium } from "@playwright/test";
 
 const root = resolve(import.meta.dirname, "..");
 const artifact = resolve(root, "dist/widget/habitat-explorer.v4.html");
-const outputDirectory = resolve(root, "docs/assets/chatgpt-screenshots");
+const outputDirectory = resolve(root, process.env.WIDGET_CAPTURE_DIR ?? "docs/assets/chatgpt-screenshots");
 const html = await readFile(artifact);
 await mkdir(outputDirectory, { recursive: true });
 
@@ -542,8 +542,11 @@ try {
       if (data.method === "ui/initialize") {
         source.postMessage({ jsonrpc: "2.0", id: data.id, result: {
           protocolVersion: data.params.protocolVersion, hostInfo: { name: "test", version: "1" },
-          hostCapabilities: {}, hostContext: { locale: "it-IT", theme: "dark" },
+          hostCapabilities: { openLinks: {} }, hostContext: { locale: "it-IT", theme: "dark" },
         } }, "*");
+      } else if (data.method === "ui/open-link") {
+        window.openedProduct = data.params.url;
+        source.postMessage({ jsonrpc: "2.0", id: data.id, result: {} }, "*");
       } else if (data.method === "ui/notifications/initialized") {
         source.postMessage({ jsonrpc: "2.0", method: "ui/notifications/tool-result",
           params: { structuredContent: fixture, content: [] },
@@ -555,6 +558,14 @@ try {
   }, { url, fixture: fixtures.tankWeight });
   await hostPage.frameLocator("iframe").getByText("Peso totale", { exact: true }).first()
     .waitFor({ timeout: 5000 });
+  await hostPage.evaluate(fixture => {
+    document.querySelector("iframe").contentWindow.postMessage({
+      jsonrpc: "2.0", method: "ui/notifications/tool-result",
+      params: { structuredContent: fixture, content: [] },
+    }, "*");
+  }, fixtures.fertilizerProfile);
+  await hostPage.frameLocator("iframe").getByRole("button", { name: /Atlarium/ }).click({ timeout: 5000 });
+  await hostPage.waitForFunction(url => window.openedProduct === url, fixtures.fertilizerProfile.data.public_url, { timeout: 5000 });
   await hostPage.close();
 
   for (const item of cases) {
@@ -573,6 +584,7 @@ try {
           setWidgetState(nextState) { host.widgetState = nextState; },
           async callTool() { return undefined; },
           async sendFollowUpMessage() {},
+          openExternal({ href }) { host.openedProduct = href; },
           async requestDisplayMode({ mode }) {
             host.displayMode = mode;
             window.dispatchEvent(new CustomEvent("openai:set_globals", { detail: { globals: { displayMode: mode } } }));
@@ -784,6 +796,12 @@ try {
       await page.getByRole("button", { name: /Back/ }).click();
       await page.locator(".collection-view").waitFor();
     }
+    if (item.fixture === fixtures.productProfile) {
+      await page.getByRole("button", { name: "View on Atlarium" }).click({ timeout: 5000 });
+      if (await page.evaluate(() => window.openai.openedProduct) !== item.fixture.data.public_url) {
+        throw new Error("Product link did not open the matching editorial page");
+      }
+    }
     await context.close();
   }
 
@@ -797,8 +815,8 @@ try {
 
 console.log(JSON.stringify({
   screenshots: [
-    ...cases.map((item) => `docs/assets/chatgpt-screenshots/${item.name}.png`),
-    ...reviewSheets.map((sheet) => `docs/assets/chatgpt-screenshots/${sheet.name}.png`),
+    ...cases.map((item) => `${relative(root, outputDirectory)}/${item.name}.png`),
+    ...reviewSheets.map((sheet) => `${relative(root, outputDirectory)}/${sheet.name}.png`),
   ],
 }));
 

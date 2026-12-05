@@ -627,3 +627,15 @@ export function stringList(value: unknown) {
     return text ? markdownItems(text) : [];
   });
 }
+
+export function productPageFor(item: DataRecord): string | undefined {
+  if (typeof item.slug !== "string" || typeof item.public_url !== "string") return;
+  const slug = item.slug.replace(/^fertilizer\//, "fertilizers/");
+  const segments = slug.split("/");
+  if (segments.length !== 4 || !["equipment", "fertilizers"].includes(segments[0] ?? "")) return;
+  if (!segments.every(part => /^[a-z0-9][a-z0-9._-]*$/.test(part))) return;
+  const locale = /^https:\/\/atlarium\.bio\/(en|it|es|de|fr|pt)\//.exec(item.public_url)?.[1];
+  if (locale && item.public_url === `https://atlarium.bio/${locale}/guide/products/${slug}`) {
+    return item.public_url;
+  }
+}

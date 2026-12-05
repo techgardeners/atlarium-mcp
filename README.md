@@ -141,6 +141,10 @@ product results, calculator output, compatibility summaries, fertilization
 plans and habitat suggestions. It does not add write access and does not expose
 workspace, auth, admin, journal, schedule or measurement data.
 
+Equipment and fertilizer profiles offer **View on Atlarium** when the public
+URL matches the exact product slug. The client opens the localized editorial
+page on request. The widget includes no affiliate links or checkout.
+
 Widget-only development screenshots and a short demo recording are checked in
 under `docs/assets/chatgpt-screenshots/` and `docs/assets/chatgpt-app-demo.mp4`.
 Real host-level web and responsive 390x844 captures are stored under
